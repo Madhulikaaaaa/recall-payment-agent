@@ -3,6 +3,15 @@ import { post } from './api.js'
 
 const IDEAS = ['What works with this customer?', 'Can I trust their next promise?']
 
+// Reflect replies arrive as markdown (###, **bold**, * bullets). Turn them into paragraphs the owner can read.
+const clean = (raw) =>
+  raw
+    .replace(/\*\*(.+?)\*\*/g, '$1')
+    .replace(/^#{1,6}\s*/gm, '')
+    .replace(/^\s*[*\-]\s+/gm, '• ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+
 export default function Ask({ customer }) {
   const [question, setQuestion] = useState('')
   const [answer, setAnswer] = useState('')
@@ -33,7 +42,15 @@ export default function Ask({ customer }) {
           <button type="button" className="pill violet" key={idea} onClick={() => ask(idea)}>{idea}</button>
         ))}
       </div>
-      {answer && <p className="answer" aria-live="polite">{answer}</p>}
+      {answer && (
+        <div className="answer" aria-live="polite">
+          {clean(answer).split(/\n{2,}/).map((para, i) => (
+            <p key={i}>{para.split('\n').map((line, j, lines) => (
+              <span key={j}>{line}{j < lines.length - 1 && <br />}</span>
+            ))}</p>
+          ))}
+        </div>
+      )}
     </form>
   )
 }

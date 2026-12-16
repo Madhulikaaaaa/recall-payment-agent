@@ -2,7 +2,7 @@
 import logging
 import os
 from contextlib import asynccontextmanager
-from datetime import date
+from datetime import date, timedelta
 from datetime import date as Day
 from pathlib import Path
 from typing import Literal
@@ -31,7 +31,7 @@ class Invoice(BaseModel):
 
 class Event(BaseModel):
     date: date
-    type: Literal["promise", "broken_promise", "payment", "reply", "message"]
+    type: Literal["promise", "broken_promise", "payment", "reply", "message", "feedback"]
     invoice_id: str = Field(max_length=40)
     text: str = Field(min_length=1, max_length=500)
     amount: float | None = None
@@ -102,6 +102,11 @@ async def call(action):
         raise HTTPException(502, "The memory or AI service did not respond.")
 
 
+async def as_async(function, *args):
+    """Lets call() report a bad AI reply the same way as a failed request."""
+    return function(*args)
+
+
 @app.get("/api/health")
 def health(request: Request):
     return {"memory": request.app.state.memory is not None, "ai": request.app.state.advisor is not None}
@@ -126,7 +131,7 @@ async def sync(body: SyncIn, request: Request):
 
 @app.post("/api/advice")
 async def advice(body: AdviceIn, request: Request):
-    """With memory: Hindsight reflect, then recall plus Groq if that fails. Without: Groq alone."""
+    """With memory: Hindsight reflect analyses, Groq writes. Reflect alone is the backup. Without: Groq."""
     customer, today = body.customer, body.today
     invoice = next((i for i in customer.invoices if i.amount > i.paid), None)
     if invoice is None:
@@ -136,22 +141,30 @@ async def advice(body: AdviceIn, request: Request):
     level, basis = confidence(customer) if body.use_memory else ("low", "no history used")
     extra = {"confidence": level, "basis": basis}
 
-    if body.use_memory:
-        memory = part(request, "memory")
-        try:
-            raw, evidence = await memory.recommend(customer, bill, today)
-            return {**checked(raw, balance, today), "evidence": evidence, "source": "reflect", **extra}
-        except Exception:
-            log.exception("reflect failed, trying recall and Groq")
-
-    advisor = part(request, "advisor")
-    memories = await call(part(request, "memory").recall(customer)) if body.use_memory else []
-    raw = await call(advisor.suggest(customer.name, bill, today, memories))
-    try:
+    def reply(raw, evidence, source):
         result = checked(raw, balance, today)
-    except (KeyError, ValueError):
-        raise HTTPException(502, "The AI reply could not be used.")
-    return {**result, "evidence": raw["evidence"], "source": "groq", **extra}
+        result["follow_up_date"] = result["follow_up_date"] or str(today + timedelta(days=3))
+        if body.use_memory and not evidence:  # nothing on record for this customer
+            extra.update(confidence="low", basis="no memories found, press Sync memory")
+        return {**result, "evidence": evidence, "source": source, **extra}
+
+    if not body.use_memory:
+        advisor = part(request, "advisor")
+        raw = await call(advisor.suggest(customer.name, bill, today, []))
+        return await call(as_async(reply, raw, [], "groq"))
+
+    memory = part(request, "memory")
+    advisor = request.app.state.advisor
+    if advisor:
+        try:
+            analysis, facts = await memory.analyse(customer, bill, today)
+            memories = list(dict.fromkeys(facts + await memory.recall(customer)))[:20]
+            raw = await advisor.suggest(customer.name, bill, today, memories, analysis)
+            return reply(raw, raw["evidence"] or memories[:6], "reflect+groq")
+        except Exception:
+            log.exception("reflect with Groq failed, asking reflect alone")
+    raw, evidence = await call(memory.recommend(customer, bill, today))
+    return await call(as_async(reply, raw, evidence, "reflect"))
 
 
 @app.post("/api/ask")

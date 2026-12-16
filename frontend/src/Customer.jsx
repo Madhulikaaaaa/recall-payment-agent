@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react'
+import { AlertTriangle } from 'lucide-react'
 import { advise, balance, formatDate, openInvoice, rupees } from './advice.js'
 import { missedCount, today } from './store.js'
 import { post } from './api.js'
+import { behaviourScore } from './score.js'
+import { whatIf, worksFor } from './analytics.js'
+import { stages } from './evolution.js'
 import Ask from './Ask.jsx'
 import { Bills, Records, Timeline } from './Profile.jsx'
 
-const KINDS = { promise: 'Promise', broken_promise: 'Missed promise', payment: 'Payment', reply: 'Reply', message: 'You sent' }
+const KINDS = { promise: 'Promise', broken_promise: 'Missed promise', payment: 'Payment', reply: 'Reply', message: 'You sent', feedback: 'Feedback' }
 
 export default function Customer({ customer, memory, setMemory, onAdd, backend, synced }) {
   const invoice = openInvoice(customer)
@@ -41,17 +45,28 @@ export default function Customer({ customer, memory, setMemory, onAdd, backend, 
         ))}
       </div>
 
+      <Score customer={customer} />
+
       {invoice && !advice && <section className="panel muted">Recall is thinking…</section>}
       {advice && <Advice key={`${memory} ${advice.message}`} source={source} advice={advice} memory={memory} onSent={onAdd} invoiceId={invoice.id} />}
       {invoice && <ReplyForm invoiceId={invoice.id} onAdd={onAdd} />}
 
       {backend.memory && <Ask key={customer.id} customer={customer} />}
 
+      <WhatIf customer={customer} />
+      <Evolution customer={customer} />
       <Records customer={customer} />
       <Bills customer={customer} />
       <Timeline customer={customer} />
     </>
   )
+}
+
+// Hindsight adds "| When: … | Involving: …" to a memory. Keep the sentence and the date.
+const tidy = (memory) => {
+  const [text, ...details] = memory.split(' | ')
+  const date = details.join(' ').match(/When: (\d{4}-\d{2}-\d{2})/)?.[1]
+  return { text, date }
 }
 
 // Asks the backend for a suggestion. Falls back to fixed rules, and says so.
@@ -64,13 +79,13 @@ function useAdvice(customer, memory, backend, synced) {
   useEffect(() => {
     if (!live || !openInvoice(customer)) return
     let current = true
-    post('advice', { customer, today, use_memory: memory }).then(
+    post('advice', { customer, today, use_memory: memory }, 120000).then(
       (a) => current && setResult({
         key,
-        advice: { ...a, evidence: a.evidence.map((text) => ({ text })) },
-        source: a.source === 'reflect'
-          ? 'Hindsight reflect on this customer’s history'
-          : memory ? 'Written by Groq from Hindsight recall' : 'Written by Groq with no memory',
+        advice: { ...a, evidence: a.evidence.map(tidy) },
+        source: a.source === 'reflect+groq'
+          ? 'Hindsight reflect on this history, written by Groq'
+          : a.source === 'reflect' ? 'Hindsight reflect on this customer’s history' : 'Written by Groq with no memory',
       }),
       () => current && setResult({ key, ...rules() }),
     )
@@ -92,16 +107,24 @@ function Advice({ advice, source, memory, invoiceId, onSent }) {
     setText(next === 'Firm' ? `${advice.message.replace(/^Hi /, 'Dear ')} Please confirm by today.` : advice.message)
   }
   const copy = () => navigator.clipboard.writeText(text).then(() => setNote('Copied'), () => setNote('Could not copy'))
+  // Subject lines go to the owner's email client, which fills in the customer's address.
+  const subject = `${invoiceId}: ${advice.title}`
+  const mailto = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`
   const sent = () => {
     onSent({ date: today, type: 'message', invoice_id: invoiceId, text: `Sent: ${text}`, strategy: advice.title.slice(0, 60) })
     setNote('Saved to history')
+  }
+  // Nothing is sent when the owner dismisses; the rejection itself is what the learning loop records.
+  const dismiss = () => {
+    onSent({ date: today, type: 'feedback', invoice_id: invoiceId, text: `Dismissed suggestion: ${advice.title}` })
+    setNote('Dismissed and recorded. Nothing was sent.')
   }
 
   return (
     <section className={memory ? 'panel advice smart' : 'panel advice'}>
       <div className="title">
         <div>
-          <small className="label">{memory ? 'Based on this customer’s history' : 'Generic reminder'}</small>
+          <small className="label">{!memory ? 'Generic reminder' : advice.evidence.length ? 'Based on this customer’s history' : 'No history used'}</small>
           <h3>{advice.title}</h3>
         </div>
         <div className="segment small">
@@ -124,7 +147,7 @@ function Advice({ advice, source, memory, invoiceId, onSent }) {
       )}
       {advice.evidence.length > 0 && (
         <div className="evidence">
-          <small className="label">What it remembered</small>
+          <small className="label">Why Recall knows this · exact past events</small>
           {advice.evidence.map((e, i) => (
             <p key={i}>
               {e.date && <time>{formatDate(e.date)}</time>}
@@ -138,9 +161,81 @@ function Advice({ advice, source, memory, invoiceId, onSent }) {
         <a className="secondary" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">
           Open in WhatsApp
         </a>
+        <a className="secondary" href={mailto}>Open in email</a>
         <button className="secondary" onClick={sent}>Mark as sent</button>
+        <button className="secondary" onClick={dismiss} title="Does not send anything. Records that you did not use this suggestion.">Dismiss</button>
         <small>{note}</small>
       </div>
+    </section>
+  )
+}
+
+function Evolution({ customer }) {
+  const steps = stages(customer, today)
+  if (steps.length <= 1) return null
+  return (
+    <section className="panel">
+      <h3>Memory evolution</h3>
+      <p className="muted">How Recall's understanding of {customer.name} has grown — one stage per real event.</p>
+      <ol className="evo">
+        {steps.map((s, i) => (
+          <li key={i}>
+            <span className="date">{formatDate(s.date)}</span>
+            <strong>{s.label}</strong>
+            <p>{s.learned}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+function WhatIf({ customer }) {
+  const options = whatIf(customer)
+  const works = worksFor(customer)
+  const anyTried = options.some((o) => o.tried > 0)
+  if (!anyTried && works.length === 0) return null
+  return (
+    <section className="panel">
+      <h3>What-if: which ask fits this customer?</h3>
+      <p className="muted">Counted from their own history — never a predicted probability.</p>
+      <div className="whatif">
+        {options.map((o) => (
+          <div className={'whatif-option ' + (o.worked > 0 ? 'won' : o.tried > 0 ? 'lost' : 'none')} key={o.label}>
+            <strong>{o.label}</strong>
+            <span className="score">{o.worked} <small>of {o.tried || 0} tries led to payment</small></span>
+            {o.examples.length === 0 && <small className="muted">Not tried on this customer yet</small>}
+            {o.examples.map((e, i) => (
+              <small key={i} className="muted">
+                {new Date(e.date + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · {e.strategy} · {e.outcome === 'win' ? 'worked' : e.outcome === 'loss' ? 'no payment' : 'waiting'}
+              </small>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function Score({ customer }) {
+  const { score, band, reasons, escalate, note } = behaviourScore(customer, today)
+  return (
+    <section className={'panel score ' + band.tone}>
+      <div className="score-head">
+        <div>
+          <small className="label">Payment behaviour</small>
+          <strong className="big">{score}<span>/100</span></strong>
+        </div>
+        <span className={'tag ' + band.tone}>{band.label}</span>
+      </div>
+      <ul className="reasons">
+        {reasons.map((r, i) => <li key={i}>{r}</li>)}
+      </ul>
+      {note && <p className="muted">{note}</p>}
+      {escalate && (
+        <p className="escalate"><AlertTriangle size={14} /> Owner review suggested: commitments keep failing without any partial payment or reply.</p>
+      )}
+      <small className="muted disclaimer">Illustrative demo score, not a validated credit-risk score.</small>
     </section>
   )
 }
