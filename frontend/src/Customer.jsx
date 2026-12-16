@@ -1,12 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { advise, balance, formatDate, openInvoice, rupees } from './advice.js'
 import { missedCount, today } from './store.js'
+import { post } from './api.js'
+import Ask from './Ask.jsx'
 
 const KINDS = { promise: 'Promise', broken_promise: 'Missed promise', payment: 'Payment', reply: 'Reply', message: 'You sent' }
 
-export default function Customer({ customer, memory, setMemory, onAdd }) {
+export default function Customer({ customer, memory, setMemory, onAdd, backend, synced }) {
   const invoice = openInvoice(customer)
-  const advice = advise(customer, today, memory)
+  const { advice, source } = useAdvice(customer, memory, backend, synced)
   const promises = customer.events.filter((e) => e.type === 'promise').length
   const payments = customer.events.filter((e) => e.type === 'payment').length
 
@@ -38,8 +40,11 @@ export default function Customer({ customer, memory, setMemory, onAdd }) {
         ))}
       </div>
 
-      {advice && <Advice key={`${memory} ${advice.message}`} advice={advice} memory={memory} onSent={onAdd} invoiceId={invoice.id} />}
+      {invoice && !advice && <section className="panel muted">Recall is thinking…</section>}
+      {advice && <Advice key={`${memory} ${advice.message}`} source={source} advice={advice} memory={memory} onSent={onAdd} invoiceId={invoice.id} />}
       {invoice && <ReplyForm invoiceId={invoice.id} onAdd={onAdd} />}
+
+      {backend.memory && <Ask key={customer.id} customer={customer} />}
 
       <section className="panel">
         <h3>History</h3>
@@ -58,7 +63,33 @@ export default function Customer({ customer, memory, setMemory, onAdd }) {
   )
 }
 
-function Advice({ advice, memory, invoiceId, onSent }) {
+// Asks the backend for a suggestion. Falls back to fixed rules, and says so.
+function useAdvice(customer, memory, backend, synced) {
+  const live = backend.ai && (backend.memory || !memory)
+  const key = JSON.stringify([customer, memory, synced])
+  const [result, setResult] = useState({})
+  const rules = () => ({ advice: advise(customer, today, memory), source: 'Offline preview: fixed rules, not AI' })
+
+  useEffect(() => {
+    if (!live || !openInvoice(customer)) return
+    let current = true
+    post('advice', { customer, today, use_memory: memory }).then(
+      (a) => current && setResult({
+        key,
+        advice: { ...a, evidence: a.evidence.map((text) => ({ text })) },
+        source: memory ? 'Written by Groq from Hindsight memory' : 'Written by Groq with no memory',
+      }),
+      () => current && setResult({ key, ...rules() }),
+    )
+    return () => { current = false }
+  }, [key, live])
+
+  if (!openInvoice(customer)) return { advice: null }
+  if (!live) return rules()
+  return result.key === key ? result : { advice: null }
+}
+
+function Advice({ advice, source, memory, invoiceId, onSent }) {
   const [tone, setTone] = useState('Friendly')
   const [text, setText] = useState(advice.message)
   const [note, setNote] = useState('')
@@ -88,6 +119,7 @@ function Advice({ advice, memory, invoiceId, onSent }) {
           ))}
         </div>
       </div>
+      <small className="source">{source}</small>
       <textarea value={text} onChange={(e) => setText(e.target.value)} rows="3" aria-label="Message" />
       <p className="muted">{advice.reason}</p>
       {advice.evidence.length > 0 && (
@@ -95,7 +127,7 @@ function Advice({ advice, memory, invoiceId, onSent }) {
           <small className="label">What it remembered</small>
           {advice.evidence.map((e, i) => (
             <p key={i}>
-              <time>{formatDate(e.date)}</time>
+              {e.date && <time>{formatDate(e.date)}</time>}
               {e.text}
             </p>
           ))}

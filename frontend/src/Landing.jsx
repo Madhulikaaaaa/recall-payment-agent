@@ -7,9 +7,9 @@ import './landing.css'
 const ramesh = data.customers[0]
 
 const STEPS = [
-  ['Remember', 'Every promise, reply and payment is kept against the customer who made it.'],
-  ['Decide', 'Before you ask again, Recall looks at what worked and what did not.'],
-  ['Follow up', 'You get a message and the reason for it. You edit it and you send it.'],
+  ['Retain', 'Every promise, reply and payment is saved to Hindsight, tagged to the customer who made it.'],
+  ['Recall', 'Before you ask again, that customer’s history is brought back and given to the AI model.'],
+  ['Reflect', 'Ask a question such as “What works with him?” and get an answer from his own record.'],
 ]
 
 export default function Landing() {
@@ -83,7 +83,7 @@ export default function Landing() {
         ))}
       </section>
 
-      <footer>Preview with made-up customers. Suggestions are rule-based for now.</footer>
+      <footer>Made-up customers. The demo on this page uses fixed rules; the desk uses Hindsight and Groq when its server is running.</footer>
     </div>
   )
 }

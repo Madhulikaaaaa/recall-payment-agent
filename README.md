@@ -2,44 +2,43 @@
 
 An AI payment follow-up agent for small businesses that sell on credit. It remembers each customer's promises using [Hindsight](https://hindsight.vectorize.io/) memory and suggests the next message with a reason.
 
-## Status
+## How Recall uses Hindsight
 
-Working now: the memory test, sample data and the interface. Suggestions in the interface are rule-based previews; Hindsight and Groq are not connected to it yet. Changes made on screen are saved only in the browser.
+| Step | When | Code |
+| --- | --- | --- |
+| retain | A promise, reply, payment or sent message is recorded | `Memory.retain` |
+| recall | Before a suggestion is written, with memory on | `Memory.recall` |
+| reflect | The owner asks a question about a customer | `Memory.reflect` |
 
-## Planned
+All three are in `backend/memory.py`. One bank holds the business, and each memory is tagged
+`customer:<id>` so histories never mix. The evidence shown under a suggestion is the recalled text
+itself. Switching memory off sends the model only the unpaid bill.
 
-- Customer list with unpaid bills
-- Record each reply and payment
-- Suggested follow-up message, with the reason
-- Memory on/off switch to compare advice
+If the server or a key is missing, the app falls back to fixed rules and says so on screen.
 
-All sample customer data is made up.
+## Run it
 
-## Run the memory test
+Backend (keys go in `backend/.env`, never in Git):
 
-```bash
-cd backend
-python -m venv venv
-# Windows: venv\Scripts\activate    Mac/Linux: source venv/bin/activate
-pip install -r requirements.txt
-```
+    cd backend
+    python3 -m venv venv && source venv/bin/activate
+    pip install -r requirements.txt
+    cp .env.example .env   # then add your keys
+    uvicorn app:app --reload
 
-Copy `.env.example` to `.env` inside `backend`, add your keys, then:
+Website, in a second terminal:
 
-```bash
-python test_memory.py
-```
+    cd frontend
+    npm install
+    npm run dev
 
-## Run the interface
+Open the address it prints, open the desk, and press **Sync memory** once.
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+Tests (no keys needed): `pip install httpx`, then `python test_app.py` in `backend`.
 
-Then open the address it prints.
+## Limits
 
-## Stack
-
-FastAPI, React, Hindsight, Groq
+- All customers are made up.
+- Bills are stored in the browser; only the history is stored in Hindsight.
+- There is no login, so do not put real customer data on a public copy.
+- Resetting the sample data does not clear the Hindsight bank.
