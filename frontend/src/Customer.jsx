@@ -1,0 +1,146 @@
+import { useState } from 'react'
+import { advise, balance, formatDate, openInvoice, rupees } from './advice.js'
+import { missedCount, today } from './store.js'
+
+const KINDS = { promise: 'Promise', broken_promise: 'Missed promise', payment: 'Payment', reply: 'Reply', message: 'You sent' }
+
+export default function Customer({ customer, memory, setMemory, onAdd }) {
+  const invoice = openInvoice(customer)
+  const advice = advise(customer, today, memory)
+  const promises = customer.events.filter((e) => e.type === 'promise').length
+  const payments = customer.events.filter((e) => e.type === 'payment').length
+
+  return (
+    <>
+      <div className="title">
+        <div>
+          <h2>{customer.business}</h2>
+          <p className="muted">
+            {invoice ? `${invoice.id} · ${rupees(balance(invoice))} · due ${formatDate(invoice.due_date)}` : 'Fully paid'}
+          </p>
+        </div>
+        <div className="segment" role="group" aria-label="Memory">
+          {[false, true].map((on) => (
+            <button key={String(on)} className={memory === on ? 'on' : ''} aria-pressed={memory === on} onClick={() => setMemory(on)}>
+              {on ? 'With memory' : 'Without memory'}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="stats">
+        {[['Promises made', promises], ['Promises missed', missedCount(customer)], ['Payments made', payments]].map(([label, value]) => (
+          <div className="panel stat" key={label}>
+            <small>{label}</small>
+            <strong>{value}</strong>
+          </div>
+        ))}
+      </div>
+
+      {advice && <Advice key={`${memory} ${advice.message}`} advice={advice} memory={memory} onSent={onAdd} invoiceId={invoice.id} />}
+      {invoice && <ReplyForm invoiceId={invoice.id} onAdd={onAdd} />}
+
+      <section className="panel">
+        <h3>History</h3>
+        {customer.events.length === 0 && <p className="muted">Nothing recorded yet.</p>}
+        <ol>
+          {[...customer.events].reverse().map((e, i) => (
+            <li key={customer.events.length - i}>
+              <time>{formatDate(e.date)}</time>
+              <span className={'kind ' + e.type}>{KINDS[e.type]}</span>
+              <p>{e.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </>
+  )
+}
+
+function Advice({ advice, memory, invoiceId, onSent }) {
+  const [tone, setTone] = useState('Friendly')
+  const [text, setText] = useState(advice.message)
+  const [note, setNote] = useState('')
+
+  const pick = (next) => {
+    setTone(next)
+    setText(next === 'Firm' ? `${advice.message.replace(/^Hi /, 'Dear ')} Please confirm by today.` : advice.message)
+  }
+  const copy = () => navigator.clipboard.writeText(text).then(() => setNote('Copied'), () => setNote('Could not copy'))
+  const sent = () => {
+    onSent({ date: today, type: 'message', invoice_id: invoiceId, text: `Sent: ${text}` })
+    setNote('Saved to history')
+  }
+
+  return (
+    <section className={memory ? 'panel advice smart' : 'panel advice'}>
+      <div className="title">
+        <div>
+          <small className="label">{memory ? 'Based on this customer’s history' : 'Generic reminder'}</small>
+          <h3>{advice.title}</h3>
+        </div>
+        <div className="segment small">
+          {['Friendly', 'Firm'].map((t) => (
+            <button key={t} className={tone === t ? 'on' : ''} aria-pressed={tone === t} onClick={() => pick(t)}>
+              {t}
+            </button>
+          ))}
+        </div>
+      </div>
+      <textarea value={text} onChange={(e) => setText(e.target.value)} rows="3" aria-label="Message" />
+      <p className="muted">{advice.reason}</p>
+      {advice.evidence.length > 0 && (
+        <div className="evidence">
+          <small className="label">What it remembered</small>
+          {advice.evidence.map((e, i) => (
+            <p key={i}>
+              <time>{formatDate(e.date)}</time>
+              {e.text}
+            </p>
+          ))}
+        </div>
+      )}
+      <div className="actions">
+        <button className="primary" onClick={copy}>Copy</button>
+        <a className="secondary" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">
+          Open in WhatsApp
+        </a>
+        <button className="secondary" onClick={sent}>Mark as sent</button>
+        <small>{note}</small>
+      </div>
+    </section>
+  )
+}
+
+function ReplyForm({ invoiceId, onAdd }) {
+  const [type, setType] = useState('reply')
+  const [text, setText] = useState('')
+  const [amount, setAmount] = useState('')
+  const paying = type === 'payment'
+  const ready = paying ? Number(amount) > 0 : text.trim() !== ''
+
+  const submit = (e) => {
+    e.preventDefault()
+    if (!ready) return
+    const note = paying ? [`Paid ${rupees(Number(amount))}.`, text.trim()].join(' ').trim() : text.trim()
+    onAdd({ date: today, type, invoice_id: invoiceId, text: note, amount: paying ? Number(amount) : 0 })
+    setText('')
+    setAmount('')
+  }
+
+  return (
+    <form className="panel" onSubmit={submit}>
+      <h3>What happened?</h3>
+      <div className="fields">
+        <select value={type} onChange={(e) => setType(e.target.value)} aria-label="Type">
+          {['reply', 'promise', 'broken_promise', 'payment'].map((k) => (
+            <option key={k} value={k}>{KINDS[k]}</option>
+          ))}
+        </select>
+        {paying && <input className="amount" type="number" min="1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Amount ₹" aria-label="Amount paid" />}
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Can I pay in parts?" aria-label="Details" />
+        <button className="primary" disabled={!ready}>Save</button>
+      </div>
+    </form>
+  )
+}

@@ -4,7 +4,7 @@ An AI payment follow-up agent for small businesses that sell on credit. It remem
 
 ## Status
 
-Working now: the memory test, sample data and the interface. Suggestions in the interface are rule-based previews; Hindsight and Groq are not connected to it yet. Replies added on screen are lost on refresh.
+Working now: the memory test, sample data and the interface. Suggestions in the interface are rule-based previews; Hindsight and Groq are not connected to it yet. Changes made on screen are saved only in the browser.
 
 ## Planned
 
