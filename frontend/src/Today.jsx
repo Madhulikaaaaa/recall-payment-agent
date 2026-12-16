@@ -20,9 +20,9 @@ export default function Today({ customers, onOpen }) {
     <>
       <h2>Today’s follow-ups</h2>
       <div className="stats">
-        <Stat label="Money waiting" value={total(customers)} />
-        <Stat label="Overdue" value={total(queue)} />
-        <Stat label="Missed promises" value={customers.reduce((n, c) => n + missedCount(c), 0)} />
+        <Stat tone="accent" label="Money waiting" value={total(customers)} />
+        <Stat tone="amber" label="Overdue" value={total(queue)} />
+        <Stat tone="red" label="Missed promises" value={customers.reduce((n, c) => n + missedCount(c), 0)} />
       </div>
       <section className="panel">
         <h3>How late is the money?</h3>
@@ -56,9 +56,9 @@ export default function Today({ customers, onOpen }) {
   )
 }
 
-function Stat({ label, value }) {
+function Stat({ label, value, tone }) {
   return (
-    <div className="panel stat">
+    <div className={'panel stat ' + tone}>
       <small>{label}</small>
       <strong>{value}</strong>
     </div>

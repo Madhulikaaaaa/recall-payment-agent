@@ -29,8 +29,8 @@ export default function Customer({ customer, memory, setMemory, onAdd }) {
       </div>
 
       <div className="stats">
-        {[['Promises made', promises], ['Promises missed', missedCount(customer)], ['Payments made', payments]].map(([label, value]) => (
-          <div className="panel stat" key={label}>
+        {[['Promises made', promises, 'amber'], ['Promises missed', missedCount(customer), 'red'], ['Payments made', payments, 'green']].map(([label, value, tone]) => (
+          <div className={'panel stat ' + tone} key={label}>
             <small>{label}</small>
             <strong>{value}</strong>
           </div>

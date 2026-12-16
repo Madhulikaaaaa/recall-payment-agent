@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { rupees } from './advice.js'
 import { exportCsv, isOverdue, missedCount, owed, useCustomers } from './store.js'
 import Today from './Today.jsx'
@@ -6,6 +6,27 @@ import Customer from './Customer.jsx'
 import AddCustomer from './AddCustomer.jsx'
 import { status } from './advice.js'
 import { today } from './store.js'
+
+const THEMES = ['Indigo', 'Sage', 'Plum']
+
+function useTheme() {
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('recall-theme') || THEMES[0]
+    } catch {
+      return THEMES[0]
+    }
+  })
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme.toLowerCase()
+    try {
+      localStorage.setItem('recall-theme', theme)
+    } catch {
+      /* theme just won't be remembered */
+    }
+  }, [theme])
+  return [theme, setTheme]
+}
 
 const FILTERS = {
   All: () => true,
@@ -19,6 +40,7 @@ export default function App() {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('All')
   const [memory, setMemory] = useState(true)
+  const [theme, setTheme] = useTheme()
 
   const customer = customers.find((c) => c.id === view)
   const shown = customers
@@ -49,6 +71,7 @@ export default function App() {
             const s = status(c, today)
             return (
               <button key={c.id} className={c.id === view ? 'row active' : 'row'} onClick={() => setView(c.id)}>
+                <span className={'avatar c' + (c.name.charCodeAt(0) % 5)}>{c.name[0]}</span>
                 <span className="who">
                   <strong>{c.name}</strong>
                   <small>{c.business}</small>
@@ -62,6 +85,13 @@ export default function App() {
           })}
           {shown.length === 0 && <p className="muted pad">No customers match.</p>}
         </nav>
+        <div className="themes" role="group" aria-label="Colour theme">
+          {THEMES.map((t) => (
+            <button key={t} className={t.toLowerCase() + (theme === t ? ' on' : '')} aria-pressed={theme === t} onClick={() => setTheme(t)}>
+              <i /> {t}
+            </button>
+          ))}
+        </div>
         <div className="tools">
           <button onClick={() => setView('add')}>+ Add customer</button>
           <button onClick={() => exportCsv(customers)}>Export CSV</button>
