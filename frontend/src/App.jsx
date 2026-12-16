@@ -37,7 +37,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <header>
+      <aside>
         <div className="brand">
           <span className="logo">R</span>
           <div>
@@ -45,19 +45,13 @@ export default function App() {
             <p>Remembers every promise.</p>
           </div>
         </div>
-        <div className="stats">
-          <Stat label="Outstanding" value={rupees(customers.reduce((s, c) => s + due(c), 0))} />
-          <Stat label="Overdue customers" value={overdue.length} />
-          <Stat label="Missed promises" value={missed} />
-        </div>
-      </header>
-
-      <div className="layout">
+        <span className="eyebrow">Customers · by amount due</span>
         <nav>
           {[...customers].sort((a, b) => due(b) - due(a)).map((c) => {
             const s = status(c, data.today)
             return (
               <button key={c.id} className={c.id === selectedId ? 'row active' : 'row'} onClick={() => setSelectedId(c.id)}>
+                {c.id === selectedId && <motion.span layoutId="selected" className="highlight" transition={{ duration: 0.35, ease }} />}
                 <span className="avatar">{c.name[0]}</span>
                 <span className="who">
                   <strong>{c.name}</strong>
@@ -71,11 +65,21 @@ export default function App() {
             )
           })}
         </nav>
+        <footer>All customers and records are made up.</footer>
+      </aside>
+
+      <div className="content">
+        <div className="stats">
+          <Stat label="Money waiting" value={rupees(customers.reduce((s, c) => s + due(c), 0))} />
+          <Stat label="Overdue customers" value={overdue.length} />
+          <Stat label="Missed promises" value={missed} tone="bad" />
+        </div>
 
         <main>
           <div className="title">
             <div>
               <h2>{customer.business}</h2>
+              <Trail events={customer.events} />
               {invoice && (
                 <p>
                   {invoice.id} · {rupees(balance(invoice))} · due {formatDate(invoice.due_date)}
@@ -102,7 +106,7 @@ export default function App() {
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.22, ease }}
               >
-                <span className="eyebrow">Suggested next step</span>
+                <span className="eyebrow">{memory ? '✦ Recalled from history' : 'Generic reminder'}</span>
                 <h3>{advice.title}</h3>
                 <blockquote>{advice.message}</blockquote>
                 <p className="reason">{advice.reason}</p>
@@ -144,14 +148,27 @@ export default function App() {
           </section>
         </main>
       </div>
-      <footer>All customers and records are made up.</footer>
     </div>
   )
 }
 
-function Stat({ label, value }) {
+// One dot per promise, missed promise and payment, oldest first.
+function Trail({ events }) {
+  const marks = events.filter((e) => ['promise', 'broken_promise', 'payment'].includes(e.type))
+  if (!marks.length) return null
   return (
-    <div className="stat">
+    <div className="trail" aria-label="Payment history at a glance">
+      {marks.map((e, i) => (
+        <motion.i key={i} className={e.type} title={`${formatDate(e.date)}: ${e.text}`} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: i * 0.05, ease }} />
+      ))}
+      <span><i className="promise" /> promised <i className="broken_promise" /> missed <i className="payment" /> paid</span>
+    </div>
+  )
+}
+
+function Stat({ label, value, tone = '' }) {
+  return (
+    <div className={'stat ' + tone}>
       <small>{label}</small>
       <strong>{value}</strong>
     </div>
