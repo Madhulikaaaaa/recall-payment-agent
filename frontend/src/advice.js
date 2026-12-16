@@ -13,8 +13,8 @@ export const openInvoice = (customer) => customer.invoices.find((i) => balance(i
 export function status(customer, today) {
   const invoice = openInvoice(customer)
   if (!invoice) return { label: 'Paid', tone: 'good' }
-  const broken = customer.events.filter((e) => e.type === 'broken_promise' && e.invoice_id === invoice.id).length
-  if (broken) return { label: `${broken} missed`, tone: 'bad' }
+  const missed = customer.events.filter((e) => e.type === 'broken_promise').length
+  if (missed) return { label: `${missed} missed`, tone: 'bad' }
   if (invoice.due_date < today) return { label: 'Overdue', tone: 'warn' }
   return { label: 'Not due yet', tone: 'calm' }
 }
