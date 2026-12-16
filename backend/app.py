@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 
 from advisor import Advisor
 from memory import Memory
+from recommend import checked, confidence
 
 load_dotenv(Path(__file__).with_name(".env"))
 log = logging.getLogger("recall")
@@ -125,14 +126,32 @@ async def sync(body: SyncIn, request: Request):
 
 @app.post("/api/advice")
 async def advice(body: AdviceIn, request: Request):
-    advisor = part(request, "advisor")
-    customer = body.customer
+    """With memory: Hindsight reflect, then recall plus Groq if that fails. Without: Groq alone."""
+    customer, today = body.customer, body.today
     invoice = next((i for i in customer.invoices if i.amount > i.paid), None)
     if invoice is None:
         raise HTTPException(400, "Nothing is owed.")
+    balance = invoice.amount - invoice.paid
+    bill = f"Bill {invoice.id}: Rs {balance:,.0f} unpaid of Rs {invoice.amount:,.0f}, due {invoice.due_date}."
+    level, basis = confidence(customer) if body.use_memory else ("low", "no history used")
+    extra = {"confidence": level, "basis": basis}
+
+    if body.use_memory:
+        memory = part(request, "memory")
+        try:
+            raw, evidence = await memory.recommend(customer, bill, today)
+            return {**checked(raw, balance, today), "evidence": evidence, "source": "reflect", **extra}
+        except Exception:
+            log.exception("reflect failed, trying recall and Groq")
+
+    advisor = part(request, "advisor")
     memories = await call(part(request, "memory").recall(customer)) if body.use_memory else []
-    bill = f"Bill {invoice.id}: Rs {invoice.amount - invoice.paid:,.0f} unpaid, due {invoice.due_date}."
-    return await call(advisor.suggest(customer.name, bill, body.today, memories))
+    raw = await call(advisor.suggest(customer.name, bill, today, memories))
+    try:
+        result = checked(raw, balance, today)
+    except (KeyError, ValueError):
+        raise HTTPException(502, "The AI reply could not be used.")
+    return {**result, "evidence": raw["evidence"], "source": "groq", **extra}
 
 
 @app.post("/api/ask")

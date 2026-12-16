@@ -56,7 +56,7 @@ export default function Customer({ customer, memory, setMemory, onAdd, backend, 
 
 // Asks the backend for a suggestion. Falls back to fixed rules, and says so.
 function useAdvice(customer, memory, backend, synced) {
-  const live = backend.ai && (backend.memory || !memory)
+  const live = memory ? backend.memory : backend.ai
   const key = JSON.stringify([customer, memory, synced])
   const [result, setResult] = useState({})
   const rules = () => ({ advice: advise(customer, today, memory), source: 'Offline preview: fixed rules, not AI' })
@@ -68,7 +68,9 @@ function useAdvice(customer, memory, backend, synced) {
       (a) => current && setResult({
         key,
         advice: { ...a, evidence: a.evidence.map((text) => ({ text })) },
-        source: memory ? 'Written by Groq from Hindsight memory' : 'Written by Groq with no memory',
+        source: a.source === 'reflect'
+          ? 'Hindsight reflect on this customer’s history'
+          : memory ? 'Written by Groq from Hindsight recall' : 'Written by Groq with no memory',
       }),
       () => current && setResult({ key, ...rules() }),
     )
@@ -113,6 +115,13 @@ function Advice({ advice, source, memory, invoiceId, onSent }) {
       <small className="source">{source}</small>
       <textarea value={text} onChange={(e) => setText(e.target.value)} rows="3" aria-label="Message" />
       <p className="muted">{advice.reason}</p>
+      {advice.confidence && (
+        <div className="plan">
+          {advice.amount != null && <span>Ask for <strong>{rupees(advice.amount)}</strong></span>}
+          {advice.follow_up_date && <span>Check again <strong>{formatDate(advice.follow_up_date)}</strong></span>}
+          <span title={advice.basis}>Confidence <strong>{advice.confidence}</strong> · {advice.basis}</span>
+        </div>
+      )}
       {advice.evidence.length > 0 && (
         <div className="evidence">
           <small className="label">What it remembered</small>

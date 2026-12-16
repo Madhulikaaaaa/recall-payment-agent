@@ -15,13 +15,17 @@ An AI payment follow-up agent for small businesses that sell on credit. It remem
 | Step | When | Code |
 | --- | --- | --- |
 | retain | A promise, reply, payment or sent message is recorded | `Memory.retain` |
-| recall | Before a suggestion is written, with memory on | `Memory.recall` |
+| reflect | A suggestion is needed with memory on: approach, message, amount and follow-up date | `Memory.recommend` |
+| recall | Backup if reflect fails: the history is passed to Groq | `Memory.recall` |
 | reflect | The owner asks a question about a customer | `Memory.reflect` |
 
-All three are in `backend/memory.py`. One bank holds the business, and each memory is tagged
+All of these are in `backend/memory.py`. One bank holds the business, and each memory is tagged
 `customer:<id>` so histories never mix. A payment is saved with the approach that led to it,
-so later suggestions can learn from what worked. The evidence shown under a suggestion is the recalled text
-itself. Switching memory off sends the model only the unpaid bill.
+so later suggestions can learn from what worked. Each memory is tagged by customer, invoice and event type, and carries the amount, promised date and
+outcome where there is one. Evidence under a suggestion comes from Hindsight, not the model's retelling.
+Amounts above the unpaid balance and past follow-up dates are discarded. Confidence (low, medium,
+high) counts recorded payments and missed promises; it is not a model's self-rating. Switching memory
+off sends the model only the unpaid bill. Nothing is sent and no bill changes on its own.
 
 If the server or a key is missing, the app falls back to fixed rules and says so on screen.
 
