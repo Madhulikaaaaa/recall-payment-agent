@@ -72,6 +72,14 @@ with TestClient(app) as api:
     assert answer["source"] == "reflect" and answer["amount"] == 50
     assert answer["evidence"] == ["Paid in two parts in September"] and answer["confidence"] == "low"
 
+    async def nothing_found(**_):
+        return NS(structured_output=hindsight.reflect_advice, based_on=NS(memories=[]))
+
+    hindsight.areflect, real = nothing_found, hindsight.areflect
+    answer = api.post("/api/advice", json=ask).json()
+    assert answer["confidence"] == "low" and answer["evidence"] == [], "no memories, no confidence"
+    hindsight.areflect = real
+
     hindsight.reflect_advice = {**hindsight.reflect_advice, "amount": 5000, "follow_up_date": "2020-01-01"}
     answer = api.post("/api/advice", json=ask).json()
     assert answer["amount"] is None and answer["follow_up_date"] is None, "impossible values are dropped"

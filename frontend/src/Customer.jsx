@@ -101,7 +101,7 @@ function Advice({ advice, source, memory, invoiceId, onSent }) {
     <section className={memory ? 'panel advice smart' : 'panel advice'}>
       <div className="title">
         <div>
-          <small className="label">{memory ? 'Based on this customer’s history' : 'Generic reminder'}</small>
+          <small className="label">{!memory ? 'Generic reminder' : advice.evidence.length ? 'Based on this customer’s history' : 'No history used'}</small>
           <h3>{advice.title}</h3>
         </div>
         <div className="segment small">

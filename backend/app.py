@@ -140,6 +140,8 @@ async def advice(body: AdviceIn, request: Request):
         memory = part(request, "memory")
         try:
             raw, evidence = await memory.recommend(customer, bill, today)
+            if not evidence:  # reflect answered without any record of this customer
+                extra = {"confidence": "low", "basis": "no memories found, press Sync memory"}
             return {**checked(raw, balance, today), "evidence": evidence, "source": "reflect", **extra}
         except Exception:
             log.exception("reflect failed, trying recall and Groq")
