@@ -1,28 +1,12 @@
 :root {
-  /* Dusty rose with navy */
-  --canvas: #faf6f5; --card: #ffffff; --ink: #1b2140; --muted: #6b6f85; --line: #eee3e3;
-  --night: #1b2140; --panel-dark: #252c52; --raise-dark: #2f3764; --edge-dark: #3f477a;
-  --coral: #f2a7b0; --teal: #3d4a8f; --pink: #c4586c; --red: #a83c52; --amber: #9a5a0a; --green: #24763f;
-  --alt-soft: #e9ebf7; --alt-edge: #d2d6ee; --hot-soft: #fbe8ea; --hot-edge: #f2cbd0; --wash: #f5eeee;
-  --ramp1: #e58c99; --ramp2: #c4586c; --ramp3: #823345;
+  /* Forest green, sand beige, electric purple */
+  --canvas: #efe4cc; --card: #fbf6ea; --ink: #14291f; --muted: #5d6b5f; --line: #e2d4b4;
+  --night: #173d2b; --panel-dark: #1f4a36; --raise-dark: #275740; --edge-dark: #3a6b53;
+  --coral: #ecdcb8; --electric: #8b2cf5; --teal: #2f7d54; --pink: #8b2cf5; --red: #6d17d1; --amber: #86560c; --green: #1f6b41;
+  --alt-soft: #dfead4; --alt-edge: #c3d6b1; --hot-soft: #ede0fb; --hot-edge: #d8bff7; --wash: #f1e8d2;
+  --ramp1: #b07cf8; --ramp2: #8b2cf5; --ramp3: #5410a8;
   --display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
   --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
-}
-:root[data-theme='emerald'] {
-  /* Blush with emerald */
-  --canvas: #fdf7f4; --ink: #10302a; --muted: #5f716c; --line: #f0e4df;
-  --night: #0f3b32; --panel-dark: #17493e; --raise-dark: #1f5749; --edge-dark: #2f6c5d;
-  --coral: #ffc2cf; --teal: #1f7a63; --pink: #d45d7c; --red: #ab3858;
-  --alt-soft: #e3f2ec; --alt-edge: #c6e3d8; --hot-soft: #ffe7ec; --hot-edge: #ffcbd6; --wash: #f7efec;
-  --ramp1: #ea8aa2; --ramp2: #c94f71; --ramp3: #87294a;
-}
-:root[data-theme='berry'] {
-  /* Berry with peach */
-  --canvas: #fff7f2; --ink: #341329; --muted: #7b6272; --line: #f4e2da;
-  --night: #5a1846; --panel-dark: #6a2355; --raise-dark: #782c62; --edge-dark: #8f4279;
-  --coral: #ffc09f; --teal: #8a2f6c; --pink: #e26a4a; --red: #b0432a;
-  --alt-soft: #f8e8f3; --alt-edge: #ecd0e3; --hot-soft: #ffeadf; --hot-edge: #ffd3bd; --wash: #fbeee8;
-  --ramp1: #d9799f; --ramp2: #a93d76; --ramp3: #651c4a;
 }
 * { box-sizing: border-box; margin: 0; }
 body { font-family: 'Instrument Sans Variable', system-ui, sans-serif; font-size: 14px; color: var(--ink); background: var(--canvas); -webkit-font-smoothing: antialiased; }
@@ -171,6 +155,17 @@ footer { font-size: 12px; color: var(--muted); }
 .columns button:hover b { opacity: 0.75; }
 .columns em { font-style: normal; font-size: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 
-.themes { display: flex; flex-wrap: wrap; gap: 5px; padding: 2px 0; }
-.themes button { font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 99px; border: 1px solid var(--edge-dark); }
-.themes button.on { background: var(--coral); border-color: var(--coral); color: var(--night); }
+/* electric purple for actions and selection */
+.nav.active, .smart .primary, .smart .segment button.on, .segment button.on, .primary { background: var(--electric); color: #fff; }
+.chips button.on { background: var(--coral); border-color: var(--coral); }
+.row.active { box-shadow: inset 4px 0 0 var(--electric); }
+.logo { background: var(--electric); color: #fff; }
+.task svg { color: var(--electric); }
+input, select, textarea, .secondary { background: #fffdf6; }
+.search input, .smart .secondary { background: transparent; }
+:focus-visible, aside :focus-visible { outline-color: var(--electric); }
+aside .tag.bad { color: #d3b0ff; }
+.tools button { color: var(--coral); }
+.segment { background: #e4d6b6; }
+.smart .segment { background: var(--raise-dark); }
+.smart .segment button:not(.on) { color: #fff; }
