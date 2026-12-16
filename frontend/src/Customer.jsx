@@ -103,6 +103,9 @@ function Advice({ advice, source, memory, invoiceId, onSent }) {
     setText(next === 'Firm' ? `${advice.message.replace(/^Hi /, 'Dear ')} Please confirm by today.` : advice.message)
   }
   const copy = () => navigator.clipboard.writeText(text).then(() => setNote('Copied'), () => setNote('Could not copy'))
+  // Subject lines go to the owner's email client, which fills in the customer's address.
+  const subject = `${invoiceId}: ${advice.title}`
+  const mailto = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`
   const sent = () => {
     onSent({ date: today, type: 'message', invoice_id: invoiceId, text: `Sent: ${text}`, strategy: advice.title.slice(0, 60) })
     setNote('Saved to history')
@@ -149,6 +152,7 @@ function Advice({ advice, source, memory, invoiceId, onSent }) {
         <a className="secondary" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">
           Open in WhatsApp
         </a>
+        <a className="secondary" href={mailto}>Open in email</a>
         <button className="secondary" onClick={sent}>Mark as sent</button>
         <small>{note}</small>
       </div>
