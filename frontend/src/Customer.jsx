@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react'
-import { AlertTriangle } from 'lucide-react'
+import { AlertTriangle, Sparkles } from 'lucide-react'
 import { advise, balance, formatDate, openInvoice, rupees } from './advice.js'
 import { missedCount, today } from './store.js'
 import { post } from './api.js'
 import { behaviourScore } from './score.js'
 import { whatIf, worksFor } from './analytics.js'
 import { stages } from './evolution.js'
+import { suggestionFor } from './playbook.js'
 import Ask from './Ask.jsx'
 import { Bills, Records, Timeline } from './Profile.jsx'
 
 const KINDS = { promise: 'Promise', broken_promise: 'Missed promise', payment: 'Payment', reply: 'Reply', message: 'You sent', feedback: 'Feedback' }
 
-export default function Customer({ customer, memory, setMemory, onAdd, backend, synced }) {
+export default function Customer({ customer, customers, memory, setMemory, onAdd, backend, synced }) {
   const invoice = openInvoice(customer)
   const { advice, source } = useAdvice(customer, memory, backend, synced)
   const promises = customer.events.filter((e) => e.type === 'promise').length
@@ -46,6 +47,7 @@ export default function Customer({ customer, memory, setMemory, onAdd, backend, 
       </div>
 
       <Score customer={customer} />
+      {customers && <PlaybookHint customer={customer} customers={customers} />}
 
       {invoice && !advice && <section className="panel muted">Recall is thinking…</section>}
       {advice && <Advice key={`${memory} ${advice.message}`} source={source} advice={advice} memory={memory} onSent={onAdd} invoiceId={invoice.id} />}
@@ -166,6 +168,25 @@ function Advice({ advice, source, memory, invoiceId, onSent }) {
         <button className="secondary" onClick={dismiss} title="Does not send anything. Records that you did not use this suggestion.">Dismiss</button>
         <small>{note}</small>
       </div>
+    </section>
+  )
+}
+
+function PlaybookHint({ customer, customers }) {
+  const suggestion = suggestionFor(customer, customers)
+  const seg = suggestion.segment
+  return (
+    <section className={'panel playbook-hint ' + seg.tone}>
+      <div className="playbook-head">
+        <small className="label"><Sparkles size={12} /> Playbook for your business</small>
+        <span className={'tag ' + seg.tone}>{seg.label}</span>
+      </div>
+      {suggestion.strategy ? (
+        <p><strong>{suggestion.strategy.strategy}</strong> is the approach that has worked most with customers in this segment.</p>
+      ) : (
+        <p className="muted">No proven approach for this segment yet.</p>
+      )}
+      <small className="muted">{suggestion.note}</small>
     </section>
   )
 }
