@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
+import { AlertTriangle } from 'lucide-react'
 import { advise, balance, formatDate, openInvoice, rupees } from './advice.js'
 import { missedCount, today } from './store.js'
 import { post } from './api.js'
+import { behaviourScore } from './score.js'
 import Ask from './Ask.jsx'
 import { Bills, Records, Timeline } from './Profile.jsx'
 
@@ -40,6 +42,8 @@ export default function Customer({ customer, memory, setMemory, onAdd, backend, 
           </div>
         ))}
       </div>
+
+      <Score customer={customer} />
 
       {invoice && !advice && <section className="panel muted">Recall is thinking…</section>}
       {advice && <Advice key={`${memory} ${advice.message}`} source={source} advice={advice} memory={memory} onSent={onAdd} invoiceId={invoice.id} />}
@@ -148,6 +152,29 @@ function Advice({ advice, source, memory, invoiceId, onSent }) {
         <button className="secondary" onClick={sent}>Mark as sent</button>
         <small>{note}</small>
       </div>
+    </section>
+  )
+}
+
+function Score({ customer }) {
+  const { score, band, reasons, escalate, note } = behaviourScore(customer, today)
+  return (
+    <section className={'panel score ' + band.tone}>
+      <div className="score-head">
+        <div>
+          <small className="label">Payment behaviour</small>
+          <strong className="big">{score}<span>/100</span></strong>
+        </div>
+        <span className={'tag ' + band.tone}>{band.label}</span>
+      </div>
+      <ul className="reasons">
+        {reasons.map((r, i) => <li key={i}>{r}</li>)}
+      </ul>
+      {note && <p className="muted">{note}</p>}
+      {escalate && (
+        <p className="escalate"><AlertTriangle size={14} /> Owner review suggested: commitments keep failing without any partial payment or reply.</p>
+      )}
+      <small className="muted disclaimer">Illustrative demo score, not a validated credit-risk score.</small>
     </section>
   )
 }
