@@ -4,7 +4,7 @@ An AI payment follow-up agent for small businesses that sell on credit. It remem
 
 ## Status
 
-Project setup only. Working now: a test that saves a memory and reads it back.
+Working now: the memory test, sample data and the interface. Suggestions in the interface are rule-based previews; Hindsight and Groq are not connected to it yet. Replies added on screen are lost on refresh.
 
 ## Planned
 
@@ -29,6 +29,16 @@ Copy `.env.example` to `.env` inside `backend`, add your keys, then:
 ```bash
 python test_memory.py
 ```
+
+## Run the interface
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Then open the address it prints.
 
 ## Stack
 
