@@ -210,3 +210,15 @@ td small { display: block; }
 .score .escalate { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--pink-soft); color: var(--pink-deep); font-weight: 600; font-size: 13px; }
 .score .disclaimer { display: block; margin-top: 10px; font-style: italic; font-size: 12px; }
 .score p { margin-top: 10px; font-size: 13px; }
+
+.whatif { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 10px; }
+@media (max-width: 800px) { .whatif { grid-template-columns: 1fr; } }
+.whatif-option { background: var(--wash); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+.whatif-option.won { background: var(--lime-soft); border-color: var(--lime-edge); }
+.whatif-option.lost { background: var(--pink-soft); border-color: var(--pink-edge); }
+.whatif-option strong { font-size: 15px; }
+.whatif-option .score { font-family: var(--display); font-size: 28px; font-weight: 800; }
+.whatif-option .score small { display: block; font-family: inherit; font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+.whatif-option small { font-size: 12px; }
+.bar { flex: 1; height: 8px; background: var(--wash); border-radius: 99px; overflow: hidden; margin: 0 14px; max-width: 220px; }
+.bar > span { display: block; height: 100%; background: var(--lime); border-radius: 99px; }

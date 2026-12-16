@@ -4,6 +4,7 @@ import { advise, balance, formatDate, openInvoice, rupees } from './advice.js'
 import { missedCount, today } from './store.js'
 import { post } from './api.js'
 import { behaviourScore } from './score.js'
+import { whatIf, worksFor } from './analytics.js'
 import Ask from './Ask.jsx'
 import { Bills, Records, Timeline } from './Profile.jsx'
 
@@ -51,6 +52,7 @@ export default function Customer({ customer, memory, setMemory, onAdd, backend, 
 
       {backend.memory && <Ask key={customer.id} customer={customer} />}
 
+      <WhatIf customer={customer} />
       <Records customer={customer} />
       <Bills customer={customer} />
       <Timeline customer={customer} />
@@ -138,7 +140,7 @@ function Advice({ advice, source, memory, invoiceId, onSent }) {
       )}
       {advice.evidence.length > 0 && (
         <div className="evidence">
-          <small className="label">What it remembered</small>
+          <small className="label">Why Recall knows this · exact past events</small>
           {advice.evidence.map((e, i) => (
             <p key={i}>
               {e.date && <time>{formatDate(e.date)}</time>}
@@ -155,6 +157,33 @@ function Advice({ advice, source, memory, invoiceId, onSent }) {
         <a className="secondary" href={mailto}>Open in email</a>
         <button className="secondary" onClick={sent}>Mark as sent</button>
         <small>{note}</small>
+      </div>
+    </section>
+  )
+}
+
+function WhatIf({ customer }) {
+  const options = whatIf(customer)
+  const works = worksFor(customer)
+  const anyTried = options.some((o) => o.tried > 0)
+  if (!anyTried && works.length === 0) return null
+  return (
+    <section className="panel">
+      <h3>What-if: which ask fits this customer?</h3>
+      <p className="muted">Counted from their own history — never a predicted probability.</p>
+      <div className="whatif">
+        {options.map((o) => (
+          <div className={'whatif-option ' + (o.worked > 0 ? 'won' : o.tried > 0 ? 'lost' : 'none')} key={o.label}>
+            <strong>{o.label}</strong>
+            <span className="score">{o.worked} <small>of {o.tried || 0} tries led to payment</small></span>
+            {o.examples.length === 0 && <small className="muted">Not tried on this customer yet</small>}
+            {o.examples.map((e, i) => (
+              <small key={i} className="muted">
+                {new Date(e.date + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · {e.strategy} · {e.outcome === 'win' ? 'worked' : e.outcome === 'loss' ? 'no payment' : 'waiting'}
+              </small>
+            ))}
+          </div>
+        ))}
       </div>
     </section>
   )

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Download, LayoutDashboard, Plus, RefreshCw, RotateCcw, Search, Users } from 'lucide-react'
+import { BarChart3, Download, LayoutDashboard, Plus, RefreshCw, RotateCcw, Search, Users } from 'lucide-react'
 import { rupees } from './advice.js'
 import { exportCsv, isOverdue, missedCount, owed, useCustomers } from './store.js'
 import { post, useBackend } from './api.js'
@@ -7,6 +7,7 @@ import Today from './Today.jsx'
 import Customers from './Customers.jsx'
 import Customer from './Customer.jsx'
 import AddCustomer from './AddCustomer.jsx'
+import Analytics from './Analytics.jsx'
 import { status } from './advice.js'
 import { today } from './store.js'
 
@@ -24,6 +25,7 @@ export default function App() {
   const [memory, setMemory] = useState(true)
   const backend = useBackend()
   const [synced, setSynced] = useState(0) // bumps when Hindsight has new memories
+  const [savedToMemory, setSavedToMemory] = useState(null) // the count from the last sync, if there has been one
   const [notice, setNotice] = useState('')
 
   const record = (id, event) => {
@@ -43,8 +45,10 @@ export default function App() {
         saved += (await post('sync', { customers: [c] }, 600000)).saved
       }
       setNotice(`${saved} memories in Hindsight`)
+      setSavedToMemory(saved)
     } catch {
       setNotice(`Sync stopped after ${saved} memories. Check the backend.`)
+      if (saved > 0) setSavedToMemory(saved)
     }
     setSynced((n) => n + 1)
   }
@@ -74,6 +78,9 @@ export default function App() {
         </button>
         <button className={view === 'add' ? 'nav active' : 'nav'} onClick={() => setView('add')}>
           <Plus size={17} /> Add customer
+        </button>
+        <button className={view === 'analytics' ? 'nav active' : 'nav'} onClick={() => setView('analytics')}>
+          <BarChart3 size={17} /> Analytics
         </button>
         <span className="mono section">Accounts</span>
         <label className="search">
@@ -125,6 +132,8 @@ export default function App() {
           <Customers customers={customers} onOpen={setView} />
         ) : view === 'add' ? (
           <AddCustomer onAdd={(values) => setView(addCustomer(values))} onCancel={() => setView('today')} />
+        ) : view === 'analytics' ? (
+          <Analytics customers={customers} memories={savedToMemory} />
         ) : customer ? (
           <Customer key={customer.id} customer={customer} memory={memory} setMemory={setMemory} onAdd={(e) => record(customer.id, e)} backend={backend} synced={synced} />
         ) : (
