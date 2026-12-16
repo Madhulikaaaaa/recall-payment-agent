@@ -34,12 +34,19 @@ export default function App() {
       () => setNotice('Not saved to memory. Press Sync memory.'),
     )
   }
-  const sync = () => {
-    setNotice('Syncing…')
-    post('sync', { customers }).then(
-      ({ saved }) => { setNotice(`${saved} memories in Hindsight`); setSynced((n) => n + 1) },
-      () => setNotice('Sync failed. Check the backend.'),
-    )
+  // One customer at a time: saving takes a while, and this shows how far it has got.
+  const sync = async () => {
+    let saved = 0
+    try {
+      for (const [n, c] of customers.entries()) {
+        setNotice(`Syncing ${n + 1} of ${customers.length}…`)
+        saved += (await post('sync', { customers: [c] }, 600000)).saved
+      }
+      setNotice(`${saved} memories in Hindsight`)
+    } catch {
+      setNotice(`Sync stopped after ${saved} memories. Check the backend.`)
+    }
+    setSynced((n) => n + 1)
   }
 
   const customer = customers.find((c) => c.id === view)
