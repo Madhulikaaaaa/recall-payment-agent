@@ -1,6 +1,7 @@
 import { ArrowRight, Clock, HandCoins, Users, XCircle } from 'lucide-react'
 import { Columns, Donut } from './Charts.jsx'
-import { advise, openInvoice, rupees } from './advice.js'
+import { advise, formatDate, openInvoice, rupees } from './advice.js'
+import { collectedInMonth, promises } from './history.js'
 import { daysLate, isOverdue, missedCount, owed, today } from './store.js'
 
 const sum = (list) => list.reduce((s, c) => s + owed(c), 0)
@@ -16,6 +17,11 @@ export default function Today({ customers, onOpen }) {
   ].map(([label, from, to]) => [label, sum(queue.filter((c) => late(c) >= from && late(c) <= to))])
   const events = customers.flatMap((c) => c.events)
   const count = (type) => events.filter((e) => e.type === type).length
+
+  const upcoming = customers
+    .flatMap((c) => promises(c, today).filter((p) => p.status === 'Upcoming' && owed(c) > 0).map((p) => ({ ...p, customer: c })))
+    .sort((a, b) => (a.promise_date ?? '').localeCompare(b.promise_date ?? ''))
+  const repeat = customers.filter((c) => missedCount(c) >= 2 && owed(c) > 0)
 
   return (
     <>
@@ -43,7 +49,32 @@ export default function Today({ customers, onOpen }) {
         <Tile tone="lime" icon={Clock} label="Overdue" value={rupees(sum(queue))} note="past the due date" />
         <Tile tone="pink" icon={XCircle} label="Missed promises" value={count('broken_promise')} note="dates agreed, not paid" />
         <Tile icon={Users} label="To contact" tone="violet" value={queue.length} note="customers today" />
-        <Tile icon={HandCoins} label="Payments" value={count('payment')} note="recorded so far" />
+        <Tile icon={HandCoins} label="Collected" value={rupees(collectedInMonth(customers, today))} note="received this month" />
+      </div>
+
+      <div className="split even">
+        <section className="panel">
+          <h3>Promised payments coming up</h3>
+          {upcoming.length === 0 && <p className="muted">No open promises.</p>}
+          {upcoming.map((p, i) => (
+            <button className="task" key={i} onClick={() => onOpen(p.customer.id)}>
+              <span className="who"><strong>{p.customer.business}</strong><small>{p.promise_date ? `Due ${formatDate(p.promise_date)}` : 'No date given'}</small></span>
+              <span className="money"><strong>{rupees(owed(p.customer))}</strong></span>
+              <ArrowRight size={16} />
+            </button>
+          ))}
+        </section>
+        <section className="panel">
+          <h3>Keeps missing promises</h3>
+          {repeat.length === 0 && <p className="muted">Nobody has missed two or more.</p>}
+          {repeat.map((c) => (
+            <button className="task" key={c.id} onClick={() => onOpen(c.id)}>
+              <span className="who"><strong>{c.business}</strong><small>{missedCount(c)} promises missed</small></span>
+              <span className="money"><strong>{rupees(owed(c))}</strong></span>
+              <ArrowRight size={16} />
+            </button>
+          ))}
+        </section>
       </div>
 
       <section className="panel">

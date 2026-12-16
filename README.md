@@ -2,44 +2,57 @@
 
 An AI payment follow-up agent for small businesses that sell on credit. It remembers each customer's promises using [Hindsight](https://hindsight.vectorize.io/) memory and suggests the next message with a reason.
 
-## Status
+## What it does
 
-Working now: the memory test, sample data and the interface. Suggestions in the interface are rule-based previews; Hindsight and Groq are not connected to it yet. Changes made on screen are saved only in the browser.
+- Dashboard: money outstanding and overdue, collected this month, promised payments coming up and repeat missers
+- Customer list with days overdue, and a profile with bills, payment terms, promise and payment history
+- Timeline from invoice to payment, showing whether each approach worked
+- A suggested follow-up with its reason, with memory on or off
+- Ask Recall: questions about one customer, answered from their record
 
-## Planned
+## How Recall uses Hindsight
 
-- Customer list with unpaid bills
-- Record each reply and payment
-- Suggested follow-up message, with the reason
-- Memory on/off switch to compare advice
+| Step | When | Code |
+| --- | --- | --- |
+| retain | A promise, reply, payment or sent message is recorded | `Memory.retain` |
+| reflect | A suggestion is needed with memory on: approach, message, amount and follow-up date | `Memory.recommend` |
+| recall | Backup if reflect fails: the history is passed to Groq | `Memory.recall` |
+| reflect | The owner asks a question about a customer | `Memory.reflect` |
 
-All sample customer data is made up.
+All of these are in `backend/memory.py`. One bank holds the business, and each memory is tagged
+`customer:<id>` so histories never mix. A payment is saved with the approach that led to it,
+so later suggestions can learn from what worked. Each memory is tagged by customer, invoice and event type, and carries the amount, promised date and
+outcome where there is one. Evidence under a suggestion comes from Hindsight, not the model's retelling.
+Amounts above the unpaid balance and past follow-up dates are discarded. Confidence (low, medium,
+high) counts recorded payments and missed promises; it is not a model's self-rating. Switching memory
+off sends the model only the unpaid bill. Nothing is sent and no bill changes on its own.
 
-## Run the memory test
+If the server or a key is missing, the app falls back to fixed rules and says so on screen.
 
-```bash
-cd backend
-python -m venv venv
-# Windows: venv\Scripts\activate    Mac/Linux: source venv/bin/activate
-pip install -r requirements.txt
-```
+## Run it
 
-Copy `.env.example` to `.env` inside `backend`, add your keys, then:
+Backend (keys go in `backend/.env`, never in Git):
 
-```bash
-python test_memory.py
-```
+    cd backend
+    python3 -m venv venv && source venv/bin/activate
+    pip install -r requirements.txt
+    cp .env.example .env   # then add your keys
+    uvicorn app:app --reload
 
-## Run the interface
+Website, in a second terminal:
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+    cd frontend
+    npm install
+    npm run dev
 
-Then open the address it prints.
+Open the address it prints, open the desk, and press **Sync memory** once.
 
-## Stack
+Tests (no keys needed): `pip install httpx`, then `python test_app.py` in `backend`, and
+`node src/history.test.mjs` in `frontend`.
 
-FastAPI, React, Hindsight, Groq
+## Limits
+
+- All customers are made up.
+- Bills are stored in the browser; only the history is stored in Hindsight.
+- There is no login, so do not put real customer data on a public copy.
+- Resetting the sample data does not clear the Hindsight bank.

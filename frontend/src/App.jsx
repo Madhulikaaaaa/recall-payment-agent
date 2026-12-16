@@ -1,8 +1,10 @@
 import { useState } from 'react'
-import { Download, LayoutDashboard, Plus, RotateCcw, Search } from 'lucide-react'
+import { Download, LayoutDashboard, Plus, RefreshCw, RotateCcw, Search, Users } from 'lucide-react'
 import { rupees } from './advice.js'
 import { exportCsv, isOverdue, missedCount, owed, useCustomers } from './store.js'
+import { post, useBackend } from './api.js'
 import Today from './Today.jsx'
+import Customers from './Customers.jsx'
 import Customer from './Customer.jsx'
 import AddCustomer from './AddCustomer.jsx'
 import { status } from './advice.js'
@@ -16,10 +18,29 @@ const FILTERS = {
 
 export default function App() {
   const { customers, addEvent, addCustomer, reset } = useCustomers()
-  const [view, setView] = useState('today') // 'today', 'add' or a customer id
+  const [view, setView] = useState('today') // 'today', 'list', 'add' or a customer id
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('All')
   const [memory, setMemory] = useState(true)
+  const backend = useBackend()
+  const [synced, setSynced] = useState(0) // bumps when Hindsight has new memories
+  const [notice, setNotice] = useState('')
+
+  const record = (id, event) => {
+    addEvent(id, event)
+    if (!backend.memory) return
+    post('events', { customer: customers.find((c) => c.id === id), event }).then(
+      () => setSynced((n) => n + 1),
+      () => setNotice('Not saved to memory. Press Sync memory.'),
+    )
+  }
+  const sync = () => {
+    setNotice('Syncing…')
+    post('sync', { customers }).then(
+      ({ saved }) => { setNotice(`${saved} memories in Hindsight`); setSynced((n) => n + 1) },
+      () => setNotice('Sync failed. Check the backend.'),
+    )
+  }
 
   const customer = customers.find((c) => c.id === view)
   const shown = customers
@@ -41,10 +62,13 @@ export default function App() {
         <button className={view === 'today' ? 'nav active' : 'nav'} onClick={() => setView('today')}>
           <LayoutDashboard size={17} /> Today
         </button>
+        <button className={view === 'list' ? 'nav active' : 'nav'} onClick={() => setView('list')}>
+          <Users size={17} /> Customers
+        </button>
         <button className={view === 'add' ? 'nav active' : 'nav'} onClick={() => setView('add')}>
           <Plus size={17} /> Add customer
         </button>
-        <span className="mono section">Customers</span>
+        <span className="mono section">Accounts</span>
         <label className="search">
           <Search size={15} />
           <input type="search" placeholder="Search" aria-label="Search customers" value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -78,7 +102,9 @@ export default function App() {
         <div className="tools">
           <strong>Sample data</strong>
           <small>All customers are made up.</small>
+          <small role="status">{notice || (backend.memory ? 'Hindsight connected' : 'Memory offline')}</small>
           <div>
+            {backend.memory && <button onClick={sync}><RefreshCw size={13} /> Sync memory</button>}
             <button onClick={() => exportCsv(customers)}><Download size={13} /> Export</button>
             <button onClick={() => window.confirm('Reset to the sample data?') && (reset(), setView('today'))}>
               <RotateCcw size={13} /> Reset
@@ -88,14 +114,16 @@ export default function App() {
       </aside>
 
       <div className="content">
-        {view === 'add' ? (
+        {view === 'list' ? (
+          <Customers customers={customers} onOpen={setView} />
+        ) : view === 'add' ? (
           <AddCustomer onAdd={(values) => setView(addCustomer(values))} onCancel={() => setView('today')} />
         ) : customer ? (
-          <Customer key={customer.id} customer={customer} memory={memory} setMemory={setMemory} onAdd={(e) => addEvent(customer.id, e)} />
+          <Customer key={customer.id} customer={customer} memory={memory} setMemory={setMemory} onAdd={(e) => record(customer.id, e)} backend={backend} synced={synced} />
         ) : (
           <Today customers={customers} onOpen={setView} />
         )}
-        <footer>Suggestions are rule-based previews. AI is not connected yet.</footer>
+        <footer>{backend.ai ? 'AI suggestions can be wrong. Read before you send.' : 'Offline preview: suggestions come from fixed rules, not AI.'}</footer>
       </div>
     </div>
   )

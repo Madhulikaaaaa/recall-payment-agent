@@ -11,3 +11,13 @@ for customer in data["customers"]:
     due = sum(i["amount"] - i["paid"] for i in customer["invoices"])
     broken = sum(e["type"] == "broken_promise" for e in customer["events"])
     print(f"{customer['name']:8} unpaid Rs {due:>6}  events {len(customer['events']):>2}  broken promises {broken}")
+
+# Payment records must add up to what each bill says was paid.
+for customer in data["customers"]:
+    for invoice in customer["invoices"]:
+        received = sum(
+            e["amount"] for e in customer["events"]
+            if e["type"] == "payment" and e["invoice_id"] == invoice["id"]
+        )
+        assert received == invoice["paid"], f"{customer['name']} {invoice['id']}: {received} != {invoice['paid']}"
+print("Payments match the bills.")

@@ -1,12 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { advise, balance, formatDate, openInvoice, rupees } from './advice.js'
 import { missedCount, today } from './store.js'
+import { post } from './api.js'
+import Ask from './Ask.jsx'
+import { Bills, Records, Timeline } from './Profile.jsx'
 
 const KINDS = { promise: 'Promise', broken_promise: 'Missed promise', payment: 'Payment', reply: 'Reply', message: 'You sent' }
 
-export default function Customer({ customer, memory, setMemory, onAdd }) {
+export default function Customer({ customer, memory, setMemory, onAdd, backend, synced }) {
   const invoice = openInvoice(customer)
-  const advice = advise(customer, today, memory)
+  const { advice, source } = useAdvice(customer, memory, backend, synced)
   const promises = customer.events.filter((e) => e.type === 'promise').length
   const payments = customer.events.filter((e) => e.type === 'payment').length
 
@@ -38,27 +41,48 @@ export default function Customer({ customer, memory, setMemory, onAdd }) {
         ))}
       </div>
 
-      {advice && <Advice key={`${memory} ${advice.message}`} advice={advice} memory={memory} onSent={onAdd} invoiceId={invoice.id} />}
+      {invoice && !advice && <section className="panel muted">Recall is thinking…</section>}
+      {advice && <Advice key={`${memory} ${advice.message}`} source={source} advice={advice} memory={memory} onSent={onAdd} invoiceId={invoice.id} />}
       {invoice && <ReplyForm invoiceId={invoice.id} onAdd={onAdd} />}
 
-      <section className="panel">
-        <h3>History</h3>
-        {customer.events.length === 0 && <p className="muted">Nothing recorded yet.</p>}
-        <ol>
-          {[...customer.events].reverse().map((e, i) => (
-            <li key={customer.events.length - i}>
-              <time>{formatDate(e.date)}</time>
-              <span className={'kind ' + e.type}>{KINDS[e.type]}</span>
-              <p>{e.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+      {backend.memory && <Ask key={customer.id} customer={customer} />}
+
+      <Records customer={customer} />
+      <Bills customer={customer} />
+      <Timeline customer={customer} />
     </>
   )
 }
 
-function Advice({ advice, memory, invoiceId, onSent }) {
+// Asks the backend for a suggestion. Falls back to fixed rules, and says so.
+function useAdvice(customer, memory, backend, synced) {
+  const live = memory ? backend.memory : backend.ai
+  const key = JSON.stringify([customer, memory, synced])
+  const [result, setResult] = useState({})
+  const rules = () => ({ advice: advise(customer, today, memory), source: 'Offline preview: fixed rules, not AI' })
+
+  useEffect(() => {
+    if (!live || !openInvoice(customer)) return
+    let current = true
+    post('advice', { customer, today, use_memory: memory }).then(
+      (a) => current && setResult({
+        key,
+        advice: { ...a, evidence: a.evidence.map((text) => ({ text })) },
+        source: a.source === 'reflect'
+          ? 'Hindsight reflect on this customer’s history'
+          : memory ? 'Written by Groq from Hindsight recall' : 'Written by Groq with no memory',
+      }),
+      () => current && setResult({ key, ...rules() }),
+    )
+    return () => { current = false }
+  }, [key, live])
+
+  if (!openInvoice(customer)) return { advice: null }
+  if (!live) return rules()
+  return result.key === key ? result : { advice: null }
+}
+
+function Advice({ advice, source, memory, invoiceId, onSent }) {
   const [tone, setTone] = useState('Friendly')
   const [text, setText] = useState(advice.message)
   const [note, setNote] = useState('')
@@ -69,7 +93,7 @@ function Advice({ advice, memory, invoiceId, onSent }) {
   }
   const copy = () => navigator.clipboard.writeText(text).then(() => setNote('Copied'), () => setNote('Could not copy'))
   const sent = () => {
-    onSent({ date: today, type: 'message', invoice_id: invoiceId, text: `Sent: ${text}` })
+    onSent({ date: today, type: 'message', invoice_id: invoiceId, text: `Sent: ${text}`, strategy: advice.title.slice(0, 60) })
     setNote('Saved to history')
   }
 
@@ -88,14 +112,22 @@ function Advice({ advice, memory, invoiceId, onSent }) {
           ))}
         </div>
       </div>
+      <small className="source">{source}</small>
       <textarea value={text} onChange={(e) => setText(e.target.value)} rows="3" aria-label="Message" />
       <p className="muted">{advice.reason}</p>
+      {advice.confidence && (
+        <div className="plan">
+          {advice.amount != null && <span>Ask for <strong>{rupees(advice.amount)}</strong></span>}
+          {advice.follow_up_date && <span>Check again <strong>{formatDate(advice.follow_up_date)}</strong></span>}
+          <span title={advice.basis}>Confidence <strong>{advice.confidence}</strong> · {advice.basis}</span>
+        </div>
+      )}
       {advice.evidence.length > 0 && (
         <div className="evidence">
           <small className="label">What it remembered</small>
           {advice.evidence.map((e, i) => (
             <p key={i}>
-              <time>{formatDate(e.date)}</time>
+              {e.date && <time>{formatDate(e.date)}</time>}
               {e.text}
             </p>
           ))}
@@ -117,16 +149,19 @@ function ReplyForm({ invoiceId, onAdd }) {
   const [type, setType] = useState('reply')
   const [text, setText] = useState('')
   const [amount, setAmount] = useState('')
+  const [due, setDue] = useState('')
   const paying = type === 'payment'
-  const ready = paying ? Number(amount) > 0 : text.trim() !== ''
+  const promising = type === 'promise'
+  const ready = paying ? Number(amount) > 0 : text.trim() !== '' && (!promising || due !== '')
 
   const submit = (e) => {
     e.preventDefault()
     if (!ready) return
     const note = paying ? [`Paid ${rupees(Number(amount))}.`, text.trim()].join(' ').trim() : text.trim()
-    onAdd({ date: today, type, invoice_id: invoiceId, text: note, amount: paying ? Number(amount) : 0 })
+    onAdd({ date: today, type, invoice_id: invoiceId, text: note, ...(paying && { amount: Number(amount) }), ...(promising && { promise_date: due }) })
     setText('')
     setAmount('')
+    setDue('')
   }
 
   return (
@@ -139,6 +174,7 @@ function ReplyForm({ invoiceId, onAdd }) {
           ))}
         </select>
         {paying && <input className="amount" type="number" min="1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Amount ₹" aria-label="Amount paid" />}
+        {promising && <input type="date" min={today} value={due} onChange={(e) => setDue(e.target.value)} aria-label="Promised date" />}
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Can I pay in parts?" aria-label="Details" />
         <button className="primary" disabled={!ready}>Save</button>
       </div>
