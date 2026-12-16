@@ -2,9 +2,9 @@
   /* Forest green, sand beige, electric purple */
   --canvas: #efe4cc; --card: #fbf6ea; --ink: #14291f; --muted: #5d6b5f; --line: #e2d4b4;
   --night: #173d2b; --panel-dark: #1f4a36; --raise-dark: #275740; --edge-dark: #3a6b53;
-  --coral: #ecdcb8; --electric: #8b2cf5; --teal: #2f7d54; --pink: #8b2cf5; --red: #6d17d1; --amber: #86560c; --green: #1f6b41;
+  --coral: #ecdcb8; --electric: #a114ff; --teal: #2f7d54; --pink: #a114ff; --red: #6d17d1; --amber: #86560c; --green: #1f6b41;
   --alt-soft: #dfead4; --alt-edge: #c3d6b1; --hot-soft: #ede0fb; --hot-edge: #d8bff7; --wash: #f1e8d2;
-  --ramp1: #b07cf8; --ramp2: #8b2cf5; --ramp3: #5410a8;
+  --ramp1: #c261ff; --ramp2: #a114ff; --ramp3: #6200a8;
   --display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
   --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 }
@@ -169,3 +169,14 @@ aside .tag.bad { color: #d3b0ff; }
 .segment { background: #e4d6b6; }
 .smart .segment { background: var(--raise-dark); }
 .smart .segment button:not(.on) { color: #fff; }
+
+/* neon glow on the purple */
+:root { --glow: 0 0 6px rgba(178, 46, 255, 0.75), 0 0 18px rgba(178, 46, 255, 0.45); }
+.nav.active, .logo, .primary, .smart .primary, .segment button.on, .smart .segment button.on, .tile.pink .badge { box-shadow: var(--glow); }
+.row.active { box-shadow: inset 4px 0 0 #c45cff, 0 0 14px rgba(178, 46, 255, 0.45); }
+.tile.pink { border-color: #b84dff; box-shadow: 0 0 16px rgba(178, 46, 255, 0.35); }
+.columns b.coral, .legend i.coral { box-shadow: var(--glow); }
+.donut svg { filter: drop-shadow(0 0 6px rgba(178, 46, 255, 0.5)); }
+.donut-label, .donut-value { filter: none; }
+aside .tag.bad { color: #e2b3ff; text-shadow: 0 0 8px rgba(196, 92, 255, 0.9); }
+.primary:disabled { box-shadow: none; }
