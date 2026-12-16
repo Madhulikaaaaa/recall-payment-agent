@@ -3,6 +3,7 @@ import logging
 import os
 from contextlib import asynccontextmanager
 from datetime import date
+from datetime import date as Day
 from pathlib import Path
 from typing import Literal
 
@@ -32,6 +33,9 @@ class Event(BaseModel):
     type: Literal["promise", "broken_promise", "payment", "reply", "message"]
     invoice_id: str = Field(max_length=40)
     text: str = Field(min_length=1, max_length=500)
+    amount: float | None = None
+    promise_date: Day | None = None
+    strategy: str | None = Field(default=None, max_length=60)
 
 
 class Customer(BaseModel):

@@ -2,6 +2,14 @@
 
 An AI payment follow-up agent for small businesses that sell on credit. It remembers each customer's promises using [Hindsight](https://hindsight.vectorize.io/) memory and suggests the next message with a reason.
 
+## What it does
+
+- Dashboard: money outstanding and overdue, collected this month, promised payments coming up and repeat missers
+- Customer list with days overdue, and a profile with bills, payment terms, promise and payment history
+- Timeline from invoice to payment, showing whether each approach worked
+- A suggested follow-up with its reason, with memory on or off
+- Ask Recall: questions about one customer, answered from their record
+
 ## How Recall uses Hindsight
 
 | Step | When | Code |
@@ -11,7 +19,8 @@ An AI payment follow-up agent for small businesses that sell on credit. It remem
 | reflect | The owner asks a question about a customer | `Memory.reflect` |
 
 All three are in `backend/memory.py`. One bank holds the business, and each memory is tagged
-`customer:<id>` so histories never mix. The evidence shown under a suggestion is the recalled text
+`customer:<id>` so histories never mix. A payment is saved with the approach that led to it,
+so later suggestions can learn from what worked. The evidence shown under a suggestion is the recalled text
 itself. Switching memory off sends the model only the unpaid bill.
 
 If the server or a key is missing, the app falls back to fixed rules and says so on screen.
@@ -34,7 +43,8 @@ Website, in a second terminal:
 
 Open the address it prints, open the desk, and press **Sync memory** once.
 
-Tests (no keys needed): `pip install httpx`, then `python test_app.py` in `backend`.
+Tests (no keys needed): `pip install httpx`, then `python test_app.py` in `backend`, and
+`node src/history.test.mjs` in `frontend`.
 
 ## Limits
 

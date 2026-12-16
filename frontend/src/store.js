@@ -3,7 +3,7 @@ import data from '../../backend/data/sample_data.json'
 import { balance, openInvoice } from './advice.js'
 
 export const today = data.today
-const KEY = 'recall-customers-v1'
+const KEY = 'recall-customers-v2'
 
 // Changes are kept in this browser until the backend exists.
 export function useCustomers() {
@@ -23,7 +23,7 @@ export function useCustomers() {
   }, [customers])
 
   // A payment also reduces what is still owed on that bill.
-  const addEvent = (id, { amount = 0, ...event }) =>
+  const addEvent = (id, event) =>
     setCustomers((list) =>
       list.map((c) =>
         c.id !== id
@@ -32,7 +32,7 @@ export function useCustomers() {
               ...c,
               events: [...c.events, event],
               invoices: c.invoices.map((i) =>
-                i.id === event.invoice_id ? { ...i, paid: Math.min(i.amount, i.paid + amount) } : i,
+                i.id === event.invoice_id ? { ...i, paid: Math.min(i.amount, i.paid + (event.amount || 0)) } : i,
               ),
             },
       ),
@@ -40,7 +40,8 @@ export function useCustomers() {
 
   const addCustomer = ({ name, business, amount, dueDate }) => {
     const id = 'c' + Date.now()
-    const invoice = { id: 'INV-' + String(Date.now()).slice(-4), amount, due_date: dueDate, paid: 0, status: 'unpaid' }
+    const issued = dueDate < today ? dueDate : today
+    const invoice = { id: 'INV-' + String(Date.now()).slice(-4), amount, due_date: dueDate, issued_date: issued, terms_days: daysLate(dueDate) * -1 + daysLate(issued), paid: 0, status: 'unpaid' }
     setCustomers((list) => [...list, { id, name, business, invoices: [invoice], events: [] }])
     return id
   }

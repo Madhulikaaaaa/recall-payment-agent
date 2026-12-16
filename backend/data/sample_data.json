@@ -12,14 +12,18 @@
           "amount": 15000,
           "due_date": "2026-08-20",
           "paid": 15000,
-          "status": "paid"
+          "status": "paid",
+          "terms_days": 30,
+          "issued_date": "2026-07-21"
         },
         {
           "id": "INV-118",
           "amount": 20000,
           "due_date": "2026-11-25",
           "paid": 0,
-          "status": "unpaid"
+          "status": "unpaid",
+          "terms_days": 30,
+          "issued_date": "2026-10-26"
         }
       ],
       "events": [
@@ -27,13 +31,15 @@
           "date": "2026-08-25",
           "type": "message",
           "invoice_id": "INV-101",
-          "text": "Sent a reminder for Rs 15,000."
+          "text": "Sent a reminder for Rs 15,000.",
+          "strategy": "Reminder"
         },
         {
           "date": "2026-08-28",
           "type": "promise",
           "invoice_id": "INV-101",
-          "text": "Ramesh promised to pay the full Rs 15,000 on 4 September."
+          "text": "Ramesh promised to pay the full Rs 15,000 on 4 September.",
+          "promise_date": "2026-09-04"
         },
         {
           "date": "2026-09-05",
@@ -45,31 +51,36 @@
           "date": "2026-09-07",
           "type": "message",
           "invoice_id": "INV-101",
-          "text": "Offered two instalments of Rs 7,500."
+          "text": "Offered two instalments of Rs 7,500.",
+          "strategy": "Two instalments"
         },
         {
           "date": "2026-09-08",
           "type": "payment",
           "invoice_id": "INV-101",
-          "text": "Ramesh paid the first Rs 7,500."
+          "text": "Ramesh paid the first Rs 7,500.",
+          "amount": 7500
         },
         {
           "date": "2026-09-22",
           "type": "payment",
           "invoice_id": "INV-101",
-          "text": "Ramesh paid the remaining Rs 7,500."
+          "text": "Ramesh paid the remaining Rs 7,500.",
+          "amount": 7500
         },
         {
           "date": "2026-11-28",
           "type": "message",
           "invoice_id": "INV-118",
-          "text": "Sent a reminder for Rs 20,000."
+          "text": "Sent a reminder for Rs 20,000.",
+          "strategy": "Reminder"
         },
         {
           "date": "2026-11-30",
           "type": "promise",
           "invoice_id": "INV-118",
-          "text": "Ramesh said: 'Friday pakka', meaning 4 December."
+          "text": "Ramesh said: 'Friday pakka', meaning 4 December.",
+          "promise_date": "2026-12-04"
         },
         {
           "date": "2026-12-05",
@@ -81,7 +92,8 @@
           "date": "2026-12-07",
           "type": "promise",
           "invoice_id": "INV-118",
-          "text": "Ramesh promised to pay on 11 December."
+          "text": "Ramesh promised to pay on 11 December.",
+          "promise_date": "2026-12-11"
         },
         {
           "date": "2026-12-12",
@@ -101,14 +113,18 @@
           "amount": 12000,
           "due_date": "2026-10-10",
           "paid": 12000,
-          "status": "paid"
+          "status": "paid",
+          "terms_days": 30,
+          "issued_date": "2026-09-10"
         },
         {
           "id": "INV-121",
           "amount": 9000,
           "due_date": "2026-12-12",
           "paid": 0,
-          "status": "unpaid"
+          "status": "unpaid",
+          "terms_days": 30,
+          "issued_date": "2026-11-12"
         }
       ],
       "events": [
@@ -116,13 +132,22 @@
           "date": "2026-10-09",
           "type": "payment",
           "invoice_id": "INV-102",
-          "text": "Sunita paid Rs 12,000 one day early."
+          "text": "Sunita paid Rs 12,000 one day early.",
+          "amount": 12000
         },
         {
           "date": "2026-12-14",
           "type": "message",
           "invoice_id": "INV-121",
-          "text": "Sent a short friendly reminder for Rs 9,000."
+          "text": "Sent a short friendly reminder for Rs 9,000.",
+          "strategy": "Friendly reminder"
+        },
+        {
+          "date": "2026-12-15",
+          "type": "promise",
+          "invoice_id": "INV-121",
+          "text": "Sunita promised to pay on 19 December.",
+          "promise_date": "2026-12-19"
         }
       ]
     },
@@ -136,14 +161,18 @@
           "amount": 18000,
           "due_date": "2026-10-15",
           "paid": 18000,
-          "status": "paid"
+          "status": "paid",
+          "terms_days": 30,
+          "issued_date": "2026-09-15"
         },
         {
           "id": "INV-122",
           "amount": 24000,
           "due_date": "2026-12-01",
           "paid": 8000,
-          "status": "unpaid"
+          "status": "unpaid",
+          "terms_days": 30,
+          "issued_date": "2026-11-01"
         }
       ],
       "events": [
@@ -157,7 +186,8 @@
           "date": "2026-11-05",
           "type": "payment",
           "invoice_id": "INV-105",
-          "text": "Imran finished paying Rs 18,000 in three parts."
+          "text": "Imran finished paying Rs 18,000 in three parts.",
+          "amount": 18000
         },
         {
           "date": "2026-12-04",
@@ -169,7 +199,8 @@
           "date": "2026-12-08",
           "type": "payment",
           "invoice_id": "INV-122",
-          "text": "Imran paid Rs 8,000."
+          "text": "Imran paid Rs 8,000.",
+          "amount": 8000
         }
       ]
     },
@@ -183,14 +214,18 @@
           "amount": 30000,
           "due_date": "2026-09-30",
           "paid": 30000,
-          "status": "paid"
+          "status": "paid",
+          "terms_days": 30,
+          "issued_date": "2026-08-31"
         },
         {
           "id": "INV-123",
           "amount": 26000,
           "due_date": "2026-12-05",
           "paid": 0,
-          "status": "unpaid"
+          "status": "unpaid",
+          "terms_days": 30,
+          "issued_date": "2026-11-05"
         }
       ],
       "events": [
@@ -198,25 +233,29 @@
           "date": "2026-10-03",
           "type": "message",
           "invoice_id": "INV-108",
-          "text": "Sent a text reminder; no reply."
+          "text": "Sent a text reminder; no reply.",
+          "strategy": "Text reminder"
         },
         {
           "date": "2026-10-08",
           "type": "message",
           "invoice_id": "INV-108",
-          "text": "Called Meena on the phone."
+          "text": "Called Meena on the phone.",
+          "strategy": "Phone call"
         },
         {
           "date": "2026-10-10",
           "type": "payment",
           "invoice_id": "INV-108",
-          "text": "Meena paid Rs 30,000 two days after the phone call."
+          "text": "Meena paid Rs 30,000 two days after the phone call.",
+          "amount": 30000
         },
         {
           "date": "2026-12-09",
           "type": "message",
           "invoice_id": "INV-123",
-          "text": "Sent a text reminder; no reply."
+          "text": "Sent a text reminder; no reply.",
+          "strategy": "Text reminder"
         }
       ]
     },
@@ -230,14 +269,18 @@
           "amount": 42000,
           "due_date": "2026-10-31",
           "paid": 42000,
-          "status": "paid"
+          "status": "paid",
+          "terms_days": 30,
+          "issued_date": "2026-10-01"
         },
         {
           "id": "INV-124",
           "amount": 38000,
           "due_date": "2026-11-30",
           "paid": 0,
-          "status": "unpaid"
+          "status": "unpaid",
+          "terms_days": 30,
+          "issued_date": "2026-10-31"
         }
       ],
       "events": [
@@ -251,19 +294,21 @@
           "date": "2026-11-11",
           "type": "payment",
           "invoice_id": "INV-110",
-          "text": "Joseph paid Rs 42,000 on 11 November."
-        },
-        {
-          "date": "2026-12-02",
-          "type": "promise",
-          "invoice_id": "INV-124",
-          "text": "Joseph promised to pay on 11 December."
+          "text": "Joseph paid Rs 42,000 on 11 November.",
+          "amount": 42000
         },
         {
           "date": "2026-12-11",
           "type": "reply",
           "invoice_id": "INV-124",
-          "text": "No payment yet; Joseph said the bank transfer is planned for Monday."
+          "text": "Joseph said the bank transfer is delayed."
+        },
+        {
+          "date": "2026-12-15",
+          "type": "promise",
+          "invoice_id": "INV-124",
+          "text": "Joseph promised to pay on 21 December.",
+          "promise_date": "2026-12-21"
         }
       ]
     },
@@ -277,22 +322,34 @@
           "amount": 7500,
           "due_date": "2026-11-10",
           "paid": 7500,
-          "status": "paid"
+          "status": "paid",
+          "terms_days": 30,
+          "issued_date": "2026-10-11"
         },
         {
           "id": "INV-125",
           "amount": 11000,
           "due_date": "2026-12-20",
           "paid": 0,
-          "status": "unpaid"
+          "status": "unpaid",
+          "terms_days": 30,
+          "issued_date": "2026-11-20"
         }
       ],
       "events": [
         {
+          "date": "2026-11-09",
+          "type": "message",
+          "invoice_id": "INV-112",
+          "text": "Sent a UPI payment link.",
+          "strategy": "UPI link"
+        },
+        {
           "date": "2026-11-10",
           "type": "payment",
           "invoice_id": "INV-112",
-          "text": "Farah paid Rs 7,500 by UPI on the due date after receiving a UPI link."
+          "text": "Farah paid Rs 7,500 by UPI on the due date after receiving a UPI link.",
+          "amount": 7500
         }
       ]
     },
@@ -306,7 +363,9 @@
           "amount": 55000,
           "due_date": "2026-09-15",
           "paid": 0,
-          "status": "unpaid"
+          "status": "unpaid",
+          "terms_days": 30,
+          "issued_date": "2026-08-16"
         }
       ],
       "events": [
@@ -314,7 +373,8 @@
           "date": "2026-09-20",
           "type": "promise",
           "invoice_id": "INV-099",
-          "text": "Vikram promised to pay next week."
+          "text": "Vikram promised to pay next week.",
+          "promise_date": "2026-09-27"
         },
         {
           "date": "2026-10-01",
@@ -332,7 +392,8 @@
           "date": "2026-11-02",
           "type": "message",
           "invoice_id": "INV-099",
-          "text": "Shared the signed delivery note; no reply."
+          "text": "Shared the signed delivery note; no reply.",
+          "strategy": "Delivery proof"
         }
       ]
     },
@@ -346,14 +407,18 @@
           "amount": 16000,
           "due_date": "2026-11-20",
           "paid": 16000,
-          "status": "paid"
+          "status": "paid",
+          "terms_days": 30,
+          "issued_date": "2026-10-21"
         },
         {
           "id": "INV-126",
           "amount": 14000,
           "due_date": "2026-12-15",
           "paid": 0,
-          "status": "unpaid"
+          "status": "unpaid",
+          "terms_days": 30,
+          "issued_date": "2026-11-15"
         }
       ],
       "events": [
@@ -364,10 +429,18 @@
           "text": "Kavita asked not to be messaged before noon."
         },
         {
+          "date": "2026-11-23",
+          "type": "message",
+          "invoice_id": "INV-115",
+          "text": "Sent a polite message in the afternoon.",
+          "strategy": "Afternoon message"
+        },
+        {
           "date": "2026-11-24",
           "type": "payment",
           "invoice_id": "INV-115",
-          "text": "Kavita paid Rs 16,000 after a polite afternoon message."
+          "text": "Kavita paid Rs 16,000 after a polite afternoon message.",
+          "amount": 16000
         }
       ]
     },
@@ -381,14 +454,18 @@
           "amount": 22000,
           "due_date": "2026-11-15",
           "paid": 22000,
-          "status": "paid"
+          "status": "paid",
+          "terms_days": 30,
+          "issued_date": "2026-10-16"
         },
         {
           "id": "INV-127",
           "amount": 21000,
           "due_date": "2026-12-10",
           "paid": 0,
-          "status": "unpaid"
+          "status": "unpaid",
+          "terms_days": 30,
+          "issued_date": "2026-11-10"
         }
       ],
       "events": [
@@ -396,13 +473,15 @@
           "date": "2026-11-17",
           "type": "message",
           "invoice_id": "INV-116",
-          "text": "Offered a 2 percent discount for paying within three days."
+          "text": "Offered a 2 percent discount for paying within three days.",
+          "strategy": "Early-payment discount"
         },
         {
           "date": "2026-11-19",
           "type": "payment",
           "invoice_id": "INV-116",
-          "text": "Deepak paid Rs 22,000 and took the discount."
+          "text": "Deepak paid Rs 22,000 and took the discount.",
+          "amount": 22000
         }
       ]
     },
@@ -416,7 +495,9 @@
           "amount": 8500,
           "due_date": "2026-12-16",
           "paid": 0,
-          "status": "unpaid"
+          "status": "unpaid",
+          "terms_days": 30,
+          "issued_date": "2026-11-16"
         }
       ],
       "events": []

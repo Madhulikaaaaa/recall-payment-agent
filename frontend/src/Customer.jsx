@@ -3,6 +3,7 @@ import { advise, balance, formatDate, openInvoice, rupees } from './advice.js'
 import { missedCount, today } from './store.js'
 import { post } from './api.js'
 import Ask from './Ask.jsx'
+import { Bills, Records, Timeline } from './Profile.jsx'
 
 const KINDS = { promise: 'Promise', broken_promise: 'Missed promise', payment: 'Payment', reply: 'Reply', message: 'You sent' }
 
@@ -46,19 +47,9 @@ export default function Customer({ customer, memory, setMemory, onAdd, backend, 
 
       {backend.memory && <Ask key={customer.id} customer={customer} />}
 
-      <section className="panel">
-        <h3>History</h3>
-        {customer.events.length === 0 && <p className="muted">Nothing recorded yet.</p>}
-        <ol>
-          {[...customer.events].reverse().map((e, i) => (
-            <li key={customer.events.length - i}>
-              <time>{formatDate(e.date)}</time>
-              <span className={'kind ' + e.type}>{KINDS[e.type]}</span>
-              <p>{e.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <Records customer={customer} />
+      <Bills customer={customer} />
+      <Timeline customer={customer} />
     </>
   )
 }
@@ -100,7 +91,7 @@ function Advice({ advice, source, memory, invoiceId, onSent }) {
   }
   const copy = () => navigator.clipboard.writeText(text).then(() => setNote('Copied'), () => setNote('Could not copy'))
   const sent = () => {
-    onSent({ date: today, type: 'message', invoice_id: invoiceId, text: `Sent: ${text}` })
+    onSent({ date: today, type: 'message', invoice_id: invoiceId, text: `Sent: ${text}`, strategy: advice.title.slice(0, 60) })
     setNote('Saved to history')
   }
 
@@ -149,16 +140,19 @@ function ReplyForm({ invoiceId, onAdd }) {
   const [type, setType] = useState('reply')
   const [text, setText] = useState('')
   const [amount, setAmount] = useState('')
+  const [due, setDue] = useState('')
   const paying = type === 'payment'
-  const ready = paying ? Number(amount) > 0 : text.trim() !== ''
+  const promising = type === 'promise'
+  const ready = paying ? Number(amount) > 0 : text.trim() !== '' && (!promising || due !== '')
 
   const submit = (e) => {
     e.preventDefault()
     if (!ready) return
     const note = paying ? [`Paid ${rupees(Number(amount))}.`, text.trim()].join(' ').trim() : text.trim()
-    onAdd({ date: today, type, invoice_id: invoiceId, text: note, amount: paying ? Number(amount) : 0 })
+    onAdd({ date: today, type, invoice_id: invoiceId, text: note, ...(paying && { amount: Number(amount) }), ...(promising && { promise_date: due }) })
     setText('')
     setAmount('')
+    setDue('')
   }
 
   return (
@@ -171,6 +165,7 @@ function ReplyForm({ invoiceId, onAdd }) {
           ))}
         </select>
         {paying && <input className="amount" type="number" min="1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Amount ₹" aria-label="Amount paid" />}
+        {promising && <input type="date" min={today} value={due} onChange={(e) => setDue(e.target.value)} aria-label="Promised date" />}
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Can I pay in parts?" aria-label="Details" />
         <button className="primary" disabled={!ready}>Save</button>
       </div>

@@ -14,6 +14,35 @@ LABELS = {
 }
 
 
+def approach_before(events, payment):
+    """The last approach we tried on this bill before the money came in."""
+    for e in reversed(events):
+        if e.invoice_id != payment.invoice_id or e.date > payment.date:
+            continue
+        if e.type == "broken_promise":
+            return None  # that approach had already failed
+        if e.type == "message" and e.strategy:
+            return e.strategy
+    return None
+
+
+def describe(customer, event):
+    """One event as a sentence. Payments also record which approach they followed."""
+    text = (
+        f"{event.date}: {customer.name} ({customer.business}), bill {event.invoice_id}. "
+        f"{LABELS[event.type]}: {event.text}"
+    )
+    if event.type == "promise" and event.promise_date:
+        text += f" Promised date: {event.promise_date}."
+    if event.type == "message" and event.strategy:
+        text += f" Approach: {event.strategy}."
+    if event.type == "payment":
+        approach = approach_before(customer.events, event)
+        if approach:
+            text += f" This payment came after our approach: {approach}."
+    return text
+
+
 def tag(customer_id):
     return f"customer:{customer_id}"
 
@@ -24,10 +53,7 @@ class Memory:
         self.bank_id = bank_id
 
     async def retain(self, customer, event):
-        content = (
-            f"{event.date}: {customer.name} ({customer.business}), bill {event.invoice_id}. "
-            f"{LABELS[event.type]}: {event.text}"
-        )
+        content = describe(customer, event)
         # Same event, same id: syncing twice does not create duplicates.
         document_id = hashlib.sha1(f"{customer.id}|{content}".encode()).hexdigest()
         await self.client.aretain(

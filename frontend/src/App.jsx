@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { Download, LayoutDashboard, Plus, RefreshCw, RotateCcw, Search } from 'lucide-react'
+import { Download, LayoutDashboard, Plus, RefreshCw, RotateCcw, Search, Users } from 'lucide-react'
 import { rupees } from './advice.js'
 import { exportCsv, isOverdue, missedCount, owed, useCustomers } from './store.js'
 import { post, useBackend } from './api.js'
 import Today from './Today.jsx'
+import Customers from './Customers.jsx'
 import Customer from './Customer.jsx'
 import AddCustomer from './AddCustomer.jsx'
 import { status } from './advice.js'
@@ -17,7 +18,7 @@ const FILTERS = {
 
 export default function App() {
   const { customers, addEvent, addCustomer, reset } = useCustomers()
-  const [view, setView] = useState('today') // 'today', 'add' or a customer id
+  const [view, setView] = useState('today') // 'today', 'list', 'add' or a customer id
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('All')
   const [memory, setMemory] = useState(true)
@@ -28,8 +29,7 @@ export default function App() {
   const record = (id, event) => {
     addEvent(id, event)
     if (!backend.memory) return
-    const { amount, ...saved } = event
-    post('events', { customer: customers.find((c) => c.id === id), event: saved }).then(
+    post('events', { customer: customers.find((c) => c.id === id), event }).then(
       () => setSynced((n) => n + 1),
       () => setNotice('Not saved to memory. Press Sync memory.'),
     )
@@ -62,10 +62,13 @@ export default function App() {
         <button className={view === 'today' ? 'nav active' : 'nav'} onClick={() => setView('today')}>
           <LayoutDashboard size={17} /> Today
         </button>
+        <button className={view === 'list' ? 'nav active' : 'nav'} onClick={() => setView('list')}>
+          <Users size={17} /> Customers
+        </button>
         <button className={view === 'add' ? 'nav active' : 'nav'} onClick={() => setView('add')}>
           <Plus size={17} /> Add customer
         </button>
-        <span className="mono section">Customers</span>
+        <span className="mono section">Accounts</span>
         <label className="search">
           <Search size={15} />
           <input type="search" placeholder="Search" aria-label="Search customers" value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -111,7 +114,9 @@ export default function App() {
       </aside>
 
       <div className="content">
-        {view === 'add' ? (
+        {view === 'list' ? (
+          <Customers customers={customers} onOpen={setView} />
+        ) : view === 'add' ? (
           <AddCustomer onAdd={(values) => setView(addCustomer(values))} onCancel={() => setView('today')} />
         ) : customer ? (
           <Customer key={customer.id} customer={customer} memory={memory} setMemory={setMemory} onAdd={(e) => record(customer.id, e)} backend={backend} synced={synced} />

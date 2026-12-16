@@ -5,8 +5,8 @@ from types import SimpleNamespace as NS
 from fastapi.testclient import TestClient
 
 from advisor import Advisor
-from app import app
-from memory import Memory
+from app import Customer, app
+from memory import Memory, describe
 
 
 class FakeHindsight:
@@ -66,5 +66,13 @@ with TestClient(app) as api:
 
     app.state.advisor = None
     assert api.post("/api/advice", json=ask).status_code == 503
+
+paid = customer("c", "x")
+paid["events"] = [
+    {"date": "2026-12-01", "type": "message", "invoice_id": "INV-1", "text": "offer", "strategy": "Two instalments"},
+    {"date": "2026-12-02", "type": "payment", "invoice_id": "INV-1", "text": "paid", "amount": 50},
+]
+c = Customer(**paid)
+assert "approach: Two instalments" in describe(c, c.events[1]), "the outcome is remembered"
 
 print("All API checks passed.")
