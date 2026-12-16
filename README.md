@@ -1,2 +1,3 @@
-# HVH
-AI Agents That Learn Using Hindsight
+# Recall Ops
+
+An AI incident response agent that remembers past outages, root causes and fixes.
