@@ -1,4 +1,5 @@
 import { ArrowRight, Clock, HandCoins, Users, XCircle } from 'lucide-react'
+import { Columns, Donut } from './Charts.jsx'
 import { advise, openInvoice, rupees } from './advice.js'
 import { daysLate, isOverdue, missedCount, owed, today } from './store.js'
 
@@ -13,7 +14,6 @@ export default function Today({ customers, onOpen }) {
     ['16–45 days', 16, 45],
     ['Over 45 days', 46, Infinity],
   ].map(([label, from, to]) => [label, sum(queue.filter((c) => late(c) >= from && late(c) <= to))])
-  const biggest = Math.max(1, ...ageing.map(([, v]) => v))
   const events = customers.flatMap((c) => c.events)
   const count = (type) => events.filter((e) => e.type === type).length
 
@@ -34,11 +34,16 @@ export default function Today({ customers, onOpen }) {
             <span>{count('promise')} promises logged</span>
           </div>
         </section>
-        <Tile tone="lime" icon={Clock} label="Overdue" value={rupees(sum(queue))} note="past the due date" />
+        <Tile tone="teal" icon={Clock} label="Overdue" value={rupees(sum(queue))} note="past the due date" />
         <Tile tone="pink" icon={XCircle} label="Missed promises" value={count('broken_promise')} note="dates agreed, not paid" />
         <Tile icon={Users} label="To contact" value={queue.length} note="customers today" />
         <Tile icon={HandCoins} label="Payments" value={count('payment')} note="recorded so far" />
       </div>
+
+      <section className="panel">
+        <h3>Who owes the most</h3>
+        <Columns customers={customers} onOpen={onOpen} />
+      </section>
 
       <div className="split">
         <section className="panel">
@@ -60,12 +65,7 @@ export default function Today({ customers, onOpen }) {
         </section>
         <section className="panel">
           <h3>How late is the money?</h3>
-          {ageing.map(([label, value]) => (
-            <div className="bar" key={label}>
-              <p><span>{label}</span><strong>{rupees(value)}</strong></p>
-              <i><b style={{ width: `${(value / biggest) * 100}%` }} /></i>
-            </div>
-          ))}
+          <Donut data={ageing} />
         </section>
       </div>
     </>
