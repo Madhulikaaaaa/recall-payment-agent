@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { Download, LayoutDashboard, Plus, RotateCcw, Search } from 'lucide-react'
 import { rupees } from './advice.js'
 import { exportCsv, isOverdue, missedCount, owed, useCustomers } from './store.js'
 import Today from './Today.jsx'
@@ -6,27 +7,6 @@ import Customer from './Customer.jsx'
 import AddCustomer from './AddCustomer.jsx'
 import { status } from './advice.js'
 import { today } from './store.js'
-
-const THEMES = ['Indigo', 'Sage', 'Plum']
-
-function useTheme() {
-  const [theme, setTheme] = useState(() => {
-    try {
-      return localStorage.getItem('recall-theme') || THEMES[0]
-    } catch {
-      return THEMES[0]
-    }
-  })
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme.toLowerCase()
-    try {
-      localStorage.setItem('recall-theme', theme)
-    } catch {
-      /* theme just won't be remembered */
-    }
-  }, [theme])
-  return [theme, setTheme]
-}
 
 const FILTERS = {
   All: () => true,
@@ -40,7 +20,6 @@ export default function App() {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('All')
   const [memory, setMemory] = useState(true)
-  const [theme, setTheme] = useTheme()
 
   const customer = customers.find((c) => c.id === view)
   const shown = customers
@@ -52,13 +31,24 @@ export default function App() {
     <div className="app">
       <aside>
         <div className="brand">
-          <span className="logo">R</span>
-          <h1>Recall</h1>
+          <span className="logo"><RotateCcw size={20} strokeWidth={2.4} /></span>
+          <div>
+            <h1>Recall</h1>
+            <span className="mono">Follow-up desk</span>
+          </div>
         </div>
+        <span className="mono section">Workspace</span>
         <button className={view === 'today' ? 'nav active' : 'nav'} onClick={() => setView('today')}>
-          Today’s follow-ups
+          <LayoutDashboard size={17} /> Today
         </button>
-        <input type="search" placeholder="Search customers" aria-label="Search customers" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <button className={view === 'add' ? 'nav active' : 'nav'} onClick={() => setView('add')}>
+          <Plus size={17} /> Add customer
+        </button>
+        <span className="mono section">Customers</span>
+        <label className="search">
+          <Search size={15} />
+          <input type="search" placeholder="Search" aria-label="Search customers" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </label>
         <div className="chips">
           {Object.keys(FILTERS).map((f) => (
             <button key={f} className={filter === f ? 'on' : ''} aria-pressed={filter === f} onClick={() => setFilter(f)}>
@@ -85,17 +75,15 @@ export default function App() {
           })}
           {shown.length === 0 && <p className="muted pad">No customers match.</p>}
         </nav>
-        <div className="themes" role="group" aria-label="Colour theme">
-          {THEMES.map((t) => (
-            <button key={t} className={t.toLowerCase() + (theme === t ? ' on' : '')} aria-pressed={theme === t} onClick={() => setTheme(t)}>
-              <i /> {t}
-            </button>
-          ))}
-        </div>
         <div className="tools">
-          <button onClick={() => setView('add')}>+ Add customer</button>
-          <button onClick={() => exportCsv(customers)}>Export CSV</button>
-          <button onClick={() => window.confirm('Reset to the sample data?') && (reset(), setView('today'))}>Reset demo</button>
+          <strong>Sample data</strong>
+          <small>All customers are made up.</small>
+          <div>
+            <button onClick={() => exportCsv(customers)}><Download size={13} /> Export</button>
+            <button onClick={() => window.confirm('Reset to the sample data?') && (reset(), setView('today'))}>
+              <RotateCcw size={13} /> Reset
+            </button>
+          </div>
         </div>
       </aside>
 
@@ -107,7 +95,7 @@ export default function App() {
         ) : (
           <Today customers={customers} onOpen={setView} />
         )}
-        <footer>Sample data is made up. Suggestions are rule-based previews; AI is not connected yet.</footer>
+        <footer>Suggestions are rule-based previews. AI is not connected yet.</footer>
       </div>
     </div>
   )

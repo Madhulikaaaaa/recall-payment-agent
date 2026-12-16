@@ -14,6 +14,7 @@ export default function Customer({ customer, memory, setMemory, onAdd }) {
     <>
       <div className="title">
         <div>
+          <span className="mono">Customer · {customer.name}</span>
           <h2>{customer.business}</h2>
           <p className="muted">
             {invoice ? `${invoice.id} · ${rupees(balance(invoice))} · due ${formatDate(invoice.due_date)}` : 'Fully paid'}

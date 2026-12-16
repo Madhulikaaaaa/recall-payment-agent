@@ -1,7 +1,8 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import '@fontsource-variable/plus-jakarta-sans'
+import '@fontsource-variable/instrument-sans'
 import '@fontsource-variable/bricolage-grotesque'
+import '@fontsource-variable/jetbrains-mono'
 import App from './App.jsx'
 import './styles.css'
 
