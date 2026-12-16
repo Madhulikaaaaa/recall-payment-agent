@@ -6,7 +6,7 @@ def confidence(customer):
     """Based on how much has actually happened, not on how sure a model sounds."""
     outcomes = sum(e.type in ("payment", "broken_promise") for e in customer.events)
     level = "low" if outcomes < 2 else "medium" if outcomes < 5 else "high"
-    return level, f"{outcomes} recorded payments and missed promises"
+    return level, f"{outcomes} payment or missed-promise record{'' if outcomes == 1 else 's'}"
 
 
 def checked(advice, balance, today):

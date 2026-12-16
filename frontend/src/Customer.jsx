@@ -54,6 +54,13 @@ export default function Customer({ customer, memory, setMemory, onAdd, backend, 
   )
 }
 
+// Hindsight adds "| When: … | Involving: …" to a memory. Keep the sentence and the date.
+const tidy = (memory) => {
+  const [text, ...details] = memory.split(' | ')
+  const date = details.join(' ').match(/When: (\d{4}-\d{2}-\d{2})/)?.[1]
+  return { text, date }
+}
+
 // Asks the backend for a suggestion. Falls back to fixed rules, and says so.
 function useAdvice(customer, memory, backend, synced) {
   const live = memory ? backend.memory : backend.ai
@@ -67,7 +74,7 @@ function useAdvice(customer, memory, backend, synced) {
     post('advice', { customer, today, use_memory: memory }).then(
       (a) => current && setResult({
         key,
-        advice: { ...a, evidence: a.evidence.map((text) => ({ text })) },
+        advice: { ...a, evidence: a.evidence.map(tidy) },
         source: a.source === 'reflect'
           ? 'Hindsight reflect on this customer’s history'
           : memory ? 'Written by Groq from Hindsight recall' : 'Written by Groq with no memory',

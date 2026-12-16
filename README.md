@@ -22,7 +22,8 @@ An AI payment follow-up agent for small businesses that sell on credit. It remem
 All of these are in `backend/memory.py`. One bank holds the business, and each memory is tagged
 `customer:<id>` so histories never mix. A payment is saved with the approach that led to it,
 so later suggestions can learn from what worked. Each memory is tagged by customer, invoice and event type, and carries the amount, promised date and
-outcome where there is one. Evidence under a suggestion comes from Hindsight, not the model's retelling.
+outcome where there is one. Evidence under a suggestion is the facts Hindsight returns; it words them itself, so check them
+against the timeline.
 Amounts above the unpaid balance and past follow-up dates are discarded. Confidence (low, medium,
 high) counts recorded payments and missed promises; it is not a model's self-rating. Switching memory
 off sends the model only the unpaid bill. Nothing is sent and no bill changes on its own.
