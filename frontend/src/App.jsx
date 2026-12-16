@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Download, LayoutDashboard, Plus, RotateCcw, Search } from 'lucide-react'
 import { rupees } from './advice.js'
 import { exportCsv, isOverdue, missedCount, owed, useCustomers } from './store.js'
@@ -7,6 +7,28 @@ import Customer from './Customer.jsx'
 import AddCustomer from './AddCustomer.jsx'
 import { status } from './advice.js'
 import { today } from './store.js'
+
+const THEMES = { rose: 'Rose navy', emerald: 'Blush green', berry: 'Berry peach' }
+
+function useTheme() {
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem('recall-pink')
+      return saved in THEMES ? saved : 'rose'
+    } catch {
+      return 'rose'
+    }
+  })
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try {
+      localStorage.setItem('recall-pink', theme)
+    } catch {
+      /* theme just won't be remembered */
+    }
+  }, [theme])
+  return [theme, setTheme]
+}
 
 const FILTERS = {
   All: () => true,
@@ -20,6 +42,7 @@ export default function App() {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('All')
   const [memory, setMemory] = useState(true)
+  const [theme, setTheme] = useTheme()
 
   const customer = customers.find((c) => c.id === view)
   const shown = customers
@@ -75,6 +98,13 @@ export default function App() {
           })}
           {shown.length === 0 && <p className="muted pad">No customers match.</p>}
         </nav>
+        <div className="themes" role="group" aria-label="Colour theme">
+          {Object.entries(THEMES).map(([key, label]) => (
+            <button key={key} className={theme === key ? 'on' : ''} aria-pressed={theme === key} onClick={() => setTheme(key)}>
+              {label}
+            </button>
+          ))}
+        </div>
         <div className="tools">
           <strong>Sample data</strong>
           <small>All customers are made up.</small>
