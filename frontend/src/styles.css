@@ -196,3 +196,4 @@ input, select, textarea, .secondary { background: #fff; }
 .smart .segment { background: var(--raise-dark); }
 aside .tag.warn, aside .tag.good { color: #c9c9d1; }
 .tile.teal .badge { box-shadow: none; }
+.brand { color: inherit; text-decoration: none; }

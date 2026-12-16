@@ -30,13 +30,13 @@ export default function App() {
   return (
     <div className="app">
       <aside>
-        <div className="brand">
+        <a className="brand" href="#" title="Back to the home page">
           <span className="logo"><RotateCcw size={20} strokeWidth={2.4} /></span>
           <div>
             <h1>Recall</h1>
             <span className="mono">Follow-up desk</span>
           </div>
-        </div>
+        </a>
         <span className="mono section">Workspace</span>
         <button className={view === 'today' ? 'nav active' : 'nav'} onClick={() => setView('today')}>
           <LayoutDashboard size={17} /> Today
