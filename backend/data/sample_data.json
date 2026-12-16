@@ -1,0 +1,425 @@
+{
+  "note": "All customers and records are made up.",
+  "today": "2026-12-17",
+  "customers": [
+    {
+      "id": "ramesh",
+      "name": "Ramesh",
+      "business": "Ramesh Cloth House",
+      "invoices": [
+        {
+          "id": "INV-101",
+          "amount": 15000,
+          "due_date": "2026-08-20",
+          "paid": 15000,
+          "status": "paid"
+        },
+        {
+          "id": "INV-118",
+          "amount": 20000,
+          "due_date": "2026-11-25",
+          "paid": 0,
+          "status": "unpaid"
+        }
+      ],
+      "events": [
+        {
+          "date": "2026-08-25",
+          "type": "message",
+          "invoice_id": "INV-101",
+          "text": "Sent a reminder for Rs 15,000."
+        },
+        {
+          "date": "2026-08-28",
+          "type": "promise",
+          "invoice_id": "INV-101",
+          "text": "Ramesh promised to pay the full Rs 15,000 on 4 September."
+        },
+        {
+          "date": "2026-09-05",
+          "type": "broken_promise",
+          "invoice_id": "INV-101",
+          "text": "Ramesh did not pay on 4 September."
+        },
+        {
+          "date": "2026-09-07",
+          "type": "message",
+          "invoice_id": "INV-101",
+          "text": "Offered two instalments of Rs 7,500."
+        },
+        {
+          "date": "2026-09-08",
+          "type": "payment",
+          "invoice_id": "INV-101",
+          "text": "Ramesh paid the first Rs 7,500."
+        },
+        {
+          "date": "2026-09-22",
+          "type": "payment",
+          "invoice_id": "INV-101",
+          "text": "Ramesh paid the remaining Rs 7,500."
+        },
+        {
+          "date": "2026-11-28",
+          "type": "message",
+          "invoice_id": "INV-118",
+          "text": "Sent a reminder for Rs 20,000."
+        },
+        {
+          "date": "2026-11-30",
+          "type": "promise",
+          "invoice_id": "INV-118",
+          "text": "Ramesh said: 'Friday pakka', meaning 4 December."
+        },
+        {
+          "date": "2026-12-05",
+          "type": "broken_promise",
+          "invoice_id": "INV-118",
+          "text": "Ramesh did not pay on 4 December."
+        },
+        {
+          "date": "2026-12-07",
+          "type": "promise",
+          "invoice_id": "INV-118",
+          "text": "Ramesh promised to pay on 11 December."
+        },
+        {
+          "date": "2026-12-12",
+          "type": "broken_promise",
+          "invoice_id": "INV-118",
+          "text": "Ramesh did not pay on 11 December."
+        }
+      ]
+    },
+    {
+      "id": "sunita",
+      "name": "Sunita",
+      "business": "Sunita Boutique",
+      "invoices": [
+        {
+          "id": "INV-102",
+          "amount": 12000,
+          "due_date": "2026-10-10",
+          "paid": 12000,
+          "status": "paid"
+        },
+        {
+          "id": "INV-121",
+          "amount": 9000,
+          "due_date": "2026-12-12",
+          "paid": 0,
+          "status": "unpaid"
+        }
+      ],
+      "events": [
+        {
+          "date": "2026-10-09",
+          "type": "payment",
+          "invoice_id": "INV-102",
+          "text": "Sunita paid Rs 12,000 one day early."
+        },
+        {
+          "date": "2026-12-14",
+          "type": "message",
+          "invoice_id": "INV-121",
+          "text": "Sent a short friendly reminder for Rs 9,000."
+        }
+      ]
+    },
+    {
+      "id": "imran",
+      "name": "Imran",
+      "business": "Imran Tailors",
+      "invoices": [
+        {
+          "id": "INV-105",
+          "amount": 18000,
+          "due_date": "2026-10-15",
+          "paid": 18000,
+          "status": "paid"
+        },
+        {
+          "id": "INV-122",
+          "amount": 24000,
+          "due_date": "2026-12-01",
+          "paid": 8000,
+          "status": "unpaid"
+        }
+      ],
+      "events": [
+        {
+          "date": "2026-10-18",
+          "type": "reply",
+          "invoice_id": "INV-105",
+          "text": "Imran said he can only pay in parts."
+        },
+        {
+          "date": "2026-11-05",
+          "type": "payment",
+          "invoice_id": "INV-105",
+          "text": "Imran finished paying Rs 18,000 in three parts."
+        },
+        {
+          "date": "2026-12-04",
+          "type": "reply",
+          "invoice_id": "INV-122",
+          "text": "Imran asked to pay in three parts again."
+        },
+        {
+          "date": "2026-12-08",
+          "type": "payment",
+          "invoice_id": "INV-122",
+          "text": "Imran paid Rs 8,000."
+        }
+      ]
+    },
+    {
+      "id": "meena",
+      "name": "Meena",
+      "business": "Meena Sarees",
+      "invoices": [
+        {
+          "id": "INV-108",
+          "amount": 30000,
+          "due_date": "2026-09-30",
+          "paid": 30000,
+          "status": "paid"
+        },
+        {
+          "id": "INV-123",
+          "amount": 26000,
+          "due_date": "2026-12-05",
+          "paid": 0,
+          "status": "unpaid"
+        }
+      ],
+      "events": [
+        {
+          "date": "2026-10-03",
+          "type": "message",
+          "invoice_id": "INV-108",
+          "text": "Sent a text reminder; no reply."
+        },
+        {
+          "date": "2026-10-08",
+          "type": "message",
+          "invoice_id": "INV-108",
+          "text": "Called Meena on the phone."
+        },
+        {
+          "date": "2026-10-10",
+          "type": "payment",
+          "invoice_id": "INV-108",
+          "text": "Meena paid Rs 30,000 two days after the phone call."
+        },
+        {
+          "date": "2026-12-09",
+          "type": "message",
+          "invoice_id": "INV-123",
+          "text": "Sent a text reminder; no reply."
+        }
+      ]
+    },
+    {
+      "id": "joseph",
+      "name": "Joseph",
+      "business": "Joseph Uniforms",
+      "invoices": [
+        {
+          "id": "INV-110",
+          "amount": 42000,
+          "due_date": "2026-10-31",
+          "paid": 42000,
+          "status": "paid"
+        },
+        {
+          "id": "INV-124",
+          "amount": 38000,
+          "due_date": "2026-11-30",
+          "paid": 0,
+          "status": "unpaid"
+        }
+      ],
+      "events": [
+        {
+          "date": "2026-11-03",
+          "type": "reply",
+          "invoice_id": "INV-110",
+          "text": "Joseph said his school clients pay him on the 10th."
+        },
+        {
+          "date": "2026-11-11",
+          "type": "payment",
+          "invoice_id": "INV-110",
+          "text": "Joseph paid Rs 42,000 on 11 November."
+        },
+        {
+          "date": "2026-12-02",
+          "type": "promise",
+          "invoice_id": "INV-124",
+          "text": "Joseph promised to pay on 11 December."
+        },
+        {
+          "date": "2026-12-11",
+          "type": "reply",
+          "invoice_id": "INV-124",
+          "text": "No payment yet; Joseph said the bank transfer is planned for Monday."
+        }
+      ]
+    },
+    {
+      "id": "farah",
+      "name": "Farah",
+      "business": "Farah Designs",
+      "invoices": [
+        {
+          "id": "INV-112",
+          "amount": 7500,
+          "due_date": "2026-11-10",
+          "paid": 7500,
+          "status": "paid"
+        },
+        {
+          "id": "INV-125",
+          "amount": 11000,
+          "due_date": "2026-12-20",
+          "paid": 0,
+          "status": "unpaid"
+        }
+      ],
+      "events": [
+        {
+          "date": "2026-11-10",
+          "type": "payment",
+          "invoice_id": "INV-112",
+          "text": "Farah paid Rs 7,500 by UPI on the due date after receiving a UPI link."
+        }
+      ]
+    },
+    {
+      "id": "vikram",
+      "name": "Vikram",
+      "business": "Vikram Traders",
+      "invoices": [
+        {
+          "id": "INV-099",
+          "amount": 55000,
+          "due_date": "2026-09-15",
+          "paid": 0,
+          "status": "unpaid"
+        }
+      ],
+      "events": [
+        {
+          "date": "2026-09-20",
+          "type": "promise",
+          "invoice_id": "INV-099",
+          "text": "Vikram promised to pay next week."
+        },
+        {
+          "date": "2026-10-01",
+          "type": "broken_promise",
+          "invoice_id": "INV-099",
+          "text": "Vikram did not pay."
+        },
+        {
+          "date": "2026-10-15",
+          "type": "reply",
+          "invoice_id": "INV-099",
+          "text": "Vikram disputed the quantity on the bill."
+        },
+        {
+          "date": "2026-11-02",
+          "type": "message",
+          "invoice_id": "INV-099",
+          "text": "Shared the signed delivery note; no reply."
+        }
+      ]
+    },
+    {
+      "id": "kavita",
+      "name": "Kavita",
+      "business": "Kavita Collections",
+      "invoices": [
+        {
+          "id": "INV-115",
+          "amount": 16000,
+          "due_date": "2026-11-20",
+          "paid": 16000,
+          "status": "paid"
+        },
+        {
+          "id": "INV-126",
+          "amount": 14000,
+          "due_date": "2026-12-15",
+          "paid": 0,
+          "status": "unpaid"
+        }
+      ],
+      "events": [
+        {
+          "date": "2026-11-22",
+          "type": "reply",
+          "invoice_id": "INV-115",
+          "text": "Kavita asked not to be messaged before noon."
+        },
+        {
+          "date": "2026-11-24",
+          "type": "payment",
+          "invoice_id": "INV-115",
+          "text": "Kavita paid Rs 16,000 after a polite afternoon message."
+        }
+      ]
+    },
+    {
+      "id": "deepak",
+      "name": "Deepak",
+      "business": "Deepak Garments",
+      "invoices": [
+        {
+          "id": "INV-116",
+          "amount": 22000,
+          "due_date": "2026-11-15",
+          "paid": 22000,
+          "status": "paid"
+        },
+        {
+          "id": "INV-127",
+          "amount": 21000,
+          "due_date": "2026-12-10",
+          "paid": 0,
+          "status": "unpaid"
+        }
+      ],
+      "events": [
+        {
+          "date": "2026-11-17",
+          "type": "message",
+          "invoice_id": "INV-116",
+          "text": "Offered a 2 percent discount for paying within three days."
+        },
+        {
+          "date": "2026-11-19",
+          "type": "payment",
+          "invoice_id": "INV-116",
+          "text": "Deepak paid Rs 22,000 and took the discount."
+        }
+      ]
+    },
+    {
+      "id": "anita",
+      "name": "Anita",
+      "business": "Anita Home Linen",
+      "invoices": [
+        {
+          "id": "INV-128",
+          "amount": 8500,
+          "due_date": "2026-12-16",
+          "paid": 0,
+          "status": "unpaid"
+        }
+      ],
+      "events": []
+    }
+  ]
+}
