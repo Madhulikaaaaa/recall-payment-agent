@@ -15,8 +15,9 @@ An AI payment follow-up agent for small businesses that sell on credit. It remem
 | Step | When | Code |
 | --- | --- | --- |
 | retain | A promise, reply, payment or sent message is recorded | `Memory.retain` |
-| reflect | A suggestion is needed with memory on: approach, message, amount and follow-up date | `Memory.recommend` |
-| recall | Backup if reflect fails: the history is passed to Groq | `Memory.recall` |
+| reflect | A suggestion is needed with memory on: Hindsight analyses the history | `Memory.analyse` |
+| recall | The matching memories go to Groq with that analysis, and Groq writes the suggestion | `Memory.recall` |
+| reflect | Backup if Groq fails: Hindsight writes the suggestion itself | `Memory.recommend` |
 | reflect | The owner asks a question about a customer | `Memory.reflect` |
 
 All of these are in `backend/memory.py`. One bank holds the business, and each memory is tagged

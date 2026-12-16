@@ -71,13 +71,13 @@ function useAdvice(customer, memory, backend, synced) {
   useEffect(() => {
     if (!live || !openInvoice(customer)) return
     let current = true
-    post('advice', { customer, today, use_memory: memory }).then(
+    post('advice', { customer, today, use_memory: memory }, 120000).then(
       (a) => current && setResult({
         key,
         advice: { ...a, evidence: a.evidence.map(tidy) },
-        source: a.source === 'reflect'
-          ? 'Hindsight reflect on this customer’s history'
-          : memory ? 'Written by Groq from Hindsight recall' : 'Written by Groq with no memory',
+        source: a.source === 'reflect+groq'
+          ? 'Hindsight reflect on this history, written by Groq'
+          : a.source === 'reflect' ? 'Hindsight reflect on this customer’s history' : 'Written by Groq with no memory',
       }),
       () => current && setResult({ key, ...rules() }),
     )

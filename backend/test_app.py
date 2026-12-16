@@ -61,41 +61,31 @@ with TestClient(app) as api:
 
     ask = {"customer": both[0], "today": "2026-12-17", "use_memory": True}
     answer = api.post("/api/advice", json=ask).json()
+    assert answer["source"] == "reflect+groq"
     assert "did not pay" in groq.prompts[-1] and "other history" not in groq.prompts[-1]
-    assert len(answer["evidence"]) == 1, "unknown memory numbers are dropped"
-
-    hindsight.reflect_advice = {
-        "title": "Two parts", "message": "Hi", "reason": "It worked",
-        "amount": 50, "follow_up_date": "2026-12-24",
-    }
-    answer = api.post("/api/advice", json=ask).json()
-    assert answer["source"] == "reflect" and answer["amount"] == 50
-    assert answer["evidence"] == ["Paid in two parts in September"] and answer["confidence"] == "low"
-
-    async def nothing_found(**_):
-        return NS(structured_output=hindsight.reflect_advice, based_on=NS(memories=[]))
-
-    hindsight.areflect, real = nothing_found, hindsight.areflect
-    answer = api.post("/api/advice", json=ask).json()
-    assert answer["confidence"] == "low" and answer["evidence"] == [], "no memories, no confidence"
-    hindsight.areflect = real
-
-    hindsight.reflect_advice = {**hindsight.reflect_advice, "amount": 5000, "follow_up_date": "2020-01-01"}
-    answer = api.post("/api/advice", json=ask).json()
-    assert answer["amount"] is None and answer["follow_up_date"] is None, "impossible values are dropped"
+    assert "Parts have worked before." in groq.prompts[-1], "Groq sees the reflect analysis"
+    assert answer["follow_up_date"] == "2026-12-20", "a date is always given"
 
     new = {"date": "2026-12-17", "type": "reply", "invoice_id": "INV-1", "text": "Monday"}
     assert api.post("/api/events", json={"customer": both[0], "event": new}).json() == {"saved": 1}
 
     answer = api.post("/api/advice", json={**ask, "use_memory": False}).json()
     assert "did not pay" not in groq.prompts[-1] and answer["evidence"] == []
+    assert answer["source"] == "groq"
+
+    app.state.advisor = None
+    hindsight.reflect_advice = {
+        "title": "Two parts", "message": "Hi", "reason": "It worked",
+        "amount": 5000, "follow_up_date": "2020-01-01",
+    }
+    answer = api.post("/api/advice", json=ask).json()
+    assert answer["source"] == "reflect" and answer["amount"] is None, "impossible amounts are dropped"
+    assert answer["evidence"] == ["Paid in two parts in September"]
+    assert api.post("/api/advice", json={**ask, "use_memory": False}).status_code == 503
 
     reply = api.post("/api/ask", json={"customer": both[0], "question": "What works?"})
     assert reply.json()["answer"]
 
-    app.state.advisor = None
-    assert api.post("/api/advice", json=ask).json()["source"] == "reflect", "Groq is only a backup"
-    assert api.post("/api/advice", json={**ask, "use_memory": False}).status_code == 503
 
 paid = customer("c", "x")
 paid["events"] = [
