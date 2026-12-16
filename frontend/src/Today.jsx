@@ -19,9 +19,15 @@ export default function Today({ customers, onOpen }) {
 
   return (
     <>
-      <header>
-        <span className="mono">Workspace</span>
-        <h2>Today</h2>
+      <header className="title">
+        <div>
+          <span className="mono">Workspace</span>
+          <h2>Today</h2>
+        </div>
+        <div className="pills">
+          <span className="pill">{customers.length} customers</span>
+          <span className="pill violet">Sample data</span>
+        </div>
       </header>
 
       <div className="bento">
@@ -34,9 +40,9 @@ export default function Today({ customers, onOpen }) {
             <span>{count('promise')} promises logged</span>
           </div>
         </section>
-        <Tile tone="teal" icon={Clock} label="Overdue" value={rupees(sum(queue))} note="past the due date" />
+        <Tile tone="lime" icon={Clock} label="Overdue" value={rupees(sum(queue))} note="past the due date" />
         <Tile tone="pink" icon={XCircle} label="Missed promises" value={count('broken_promise')} note="dates agreed, not paid" />
-        <Tile icon={Users} label="To contact" value={queue.length} note="customers today" />
+        <Tile icon={Users} label="To contact" tone="violet" value={queue.length} note="customers today" />
         <Tile icon={HandCoins} label="Payments" value={count('payment')} note="recorded so far" />
       </div>
 
