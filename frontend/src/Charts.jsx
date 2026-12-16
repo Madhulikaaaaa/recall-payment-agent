@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { rupees } from './advice.js'
 import { missedCount, owed } from './store.js'
 
-const RAMP = ['#ee8f6e', '#cd5434', '#8c2f1b'] // light to dark: the later, the darker
+const RAMP = ['#f07ca6', '#d23f75', '#8e1f4c'] // light to dark: the later, the darker
 
 export function Donut({ data }) {
   const [hover, setHover] = useState(null)
@@ -15,7 +15,7 @@ export function Donut({ data }) {
   return (
     <div className="donut">
       <svg viewBox="0 0 160 160" role="img" aria-label={data.map(([l, v]) => `${l}: ${rupees(v)}`).join(', ')}>
-        <circle cx="80" cy="80" r={R} fill="none" stroke="#eceeed" strokeWidth="20" />
+        <circle cx="80" cy="80" r={R} fill="none" stroke="#f6e8ee" strokeWidth="20" />
         {data.map(([label, value], i) => {
           const length = total ? (value / total) * C : 0
           const arc = (
