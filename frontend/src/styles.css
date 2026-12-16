@@ -204,8 +204,8 @@ td small { display: block; }
 .score.calm { border-left: 4px solid var(--violet); }
 .score.warn { border-left: 4px solid var(--orange); }
 .score.bad { border-left: 4px solid var(--pink); }
-.score .reasons { list-style: none; display: flex; flex-direction: column; gap: 6px; padding: 0; margin: 0; }
-.score .reasons li { position: relative; padding-left: 16px; font-size: 14px; }
+.score .reasons { list-style: none; padding: 0; margin: 0; display: block; }
+.score .reasons li { display: block; padding: 2px 0 2px 18px; font-size: 14px; position: relative; line-height: 1.4; }
 .score .reasons li::before { content: '•'; position: absolute; left: 4px; color: var(--muted); }
 .score .escalate { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--pink-soft); color: var(--pink-deep); font-weight: 600; font-size: 13px; }
 .score .disclaimer { display: block; margin-top: 10px; font-style: italic; font-size: 12px; }
