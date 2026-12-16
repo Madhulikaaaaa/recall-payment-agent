@@ -11,6 +11,7 @@ LABELS = {
     "payment": "Payment received",
     "reply": "Customer replied",
     "message": "We sent a message",
+    "feedback": "Owner feedback on a suggestion",
 }
 
 

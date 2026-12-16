@@ -5,10 +5,11 @@ import { missedCount, today } from './store.js'
 import { post } from './api.js'
 import { behaviourScore } from './score.js'
 import { whatIf, worksFor } from './analytics.js'
+import { stages } from './evolution.js'
 import Ask from './Ask.jsx'
 import { Bills, Records, Timeline } from './Profile.jsx'
 
-const KINDS = { promise: 'Promise', broken_promise: 'Missed promise', payment: 'Payment', reply: 'Reply', message: 'You sent' }
+const KINDS = { promise: 'Promise', broken_promise: 'Missed promise', payment: 'Payment', reply: 'Reply', message: 'You sent', feedback: 'Feedback' }
 
 export default function Customer({ customer, memory, setMemory, onAdd, backend, synced }) {
   const invoice = openInvoice(customer)
@@ -53,6 +54,7 @@ export default function Customer({ customer, memory, setMemory, onAdd, backend, 
       {backend.memory && <Ask key={customer.id} customer={customer} />}
 
       <WhatIf customer={customer} />
+      <Evolution customer={customer} />
       <Records customer={customer} />
       <Bills customer={customer} />
       <Timeline customer={customer} />
@@ -112,6 +114,11 @@ function Advice({ advice, source, memory, invoiceId, onSent }) {
     onSent({ date: today, type: 'message', invoice_id: invoiceId, text: `Sent: ${text}`, strategy: advice.title.slice(0, 60) })
     setNote('Saved to history')
   }
+  // Nothing is sent when the owner dismisses; the rejection itself is what the learning loop records.
+  const dismiss = () => {
+    onSent({ date: today, type: 'feedback', invoice_id: invoiceId, text: `Dismissed suggestion: ${advice.title}` })
+    setNote('Dismissed and recorded. Nothing was sent.')
+  }
 
   return (
     <section className={memory ? 'panel advice smart' : 'panel advice'}>
@@ -156,8 +163,29 @@ function Advice({ advice, source, memory, invoiceId, onSent }) {
         </a>
         <a className="secondary" href={mailto}>Open in email</a>
         <button className="secondary" onClick={sent}>Mark as sent</button>
+        <button className="secondary" onClick={dismiss} title="Does not send anything. Records that you did not use this suggestion.">Dismiss</button>
         <small>{note}</small>
       </div>
+    </section>
+  )
+}
+
+function Evolution({ customer }) {
+  const steps = stages(customer, today)
+  if (steps.length <= 1) return null
+  return (
+    <section className="panel">
+      <h3>Memory evolution</h3>
+      <p className="muted">How Recall's understanding of {customer.name} has grown — one stage per real event.</p>
+      <ol className="evo">
+        {steps.map((s, i) => (
+          <li key={i}>
+            <span className="date">{formatDate(s.date)}</span>
+            <strong>{s.label}</strong>
+            <p>{s.learned}</p>
+          </li>
+        ))}
+      </ol>
     </section>
   )
 }

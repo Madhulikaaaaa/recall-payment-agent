@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BarChart3, Download, LayoutDashboard, Plus, RefreshCw, RotateCcw, Search, Users } from 'lucide-react'
+import { BarChart3, Download, FlaskConical, LayoutDashboard, Plus, RefreshCw, RotateCcw, Search, Users } from 'lucide-react'
 import { rupees } from './advice.js'
 import { exportCsv, isOverdue, missedCount, owed, useCustomers } from './store.js'
 import { post, useBackend } from './api.js'
@@ -8,6 +8,7 @@ import Customers from './Customers.jsx'
 import Customer from './Customer.jsx'
 import AddCustomer from './AddCustomer.jsx'
 import Analytics from './Analytics.jsx'
+import MemoryTest from './MemoryTest.jsx'
 import { status } from './advice.js'
 import { today } from './store.js'
 
@@ -82,6 +83,9 @@ export default function App() {
         <button className={view === 'analytics' ? 'nav active' : 'nav'} onClick={() => setView('analytics')}>
           <BarChart3 size={17} /> Analytics
         </button>
+        <button className={view === 'memorytest' ? 'nav active' : 'nav'} onClick={() => setView('memorytest')}>
+          <FlaskConical size={17} /> Memory test
+        </button>
         <span className="mono section">Accounts</span>
         <label className="search">
           <Search size={15} />
@@ -134,6 +138,8 @@ export default function App() {
           <AddCustomer onAdd={(values) => setView(addCustomer(values))} onCancel={() => setView('today')} />
         ) : view === 'analytics' ? (
           <Analytics customers={customers} memories={savedToMemory} />
+        ) : view === 'memorytest' ? (
+          <MemoryTest customers={customers} backend={backend} />
         ) : customer ? (
           <Customer key={customer.id} customer={customer} memory={memory} setMemory={setMemory} onAdd={(e) => record(customer.id, e)} backend={backend} synced={synced} />
         ) : (

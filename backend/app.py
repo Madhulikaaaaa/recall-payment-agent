@@ -31,7 +31,7 @@ class Invoice(BaseModel):
 
 class Event(BaseModel):
     date: date
-    type: Literal["promise", "broken_promise", "payment", "reply", "message"]
+    type: Literal["promise", "broken_promise", "payment", "reply", "message", "feedback"]
     invoice_id: str = Field(max_length=40)
     text: str = Field(min_length=1, max_length=500)
     amount: float | None = None
