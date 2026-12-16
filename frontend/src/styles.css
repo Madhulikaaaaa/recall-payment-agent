@@ -180,3 +180,19 @@ aside .tag.bad { color: #d3b0ff; }
 .donut-label, .donut-value { filter: none; }
 aside .tag.bad { color: #e2b3ff; text-shadow: 0 0 8px rgba(196, 92, 255, 0.9); }
 .primary:disabled { box-shadow: none; }
+
+/* white, black and purple */
+:root {
+  --canvas: #f5f5f7; --card: #ffffff; --ink: #0b0b0f; --muted: #5f5f68; --line: #e4e4e9;
+  --night: #0b0b0f; --panel-dark: #17171d; --raise-dark: #202028; --edge-dark: #383842;
+  --coral: #ffffff; --teal: #17171d; --amber: #3f3f47; --green: #3f3f47; --red: #7a00cc;
+  --alt-soft: #ffffff; --alt-edge: #e4e4e9; --hot-soft: #f5e8ff; --hot-edge: #dcb0ff; --wash: #f1f1f4;
+}
+.stat.amber, .stat.green { background: #fff; border-color: var(--line); }
+input, select, textarea, .secondary { background: #fff; }
+.smart textarea { color: var(--ink); }
+.search input, .smart .secondary { background: transparent; }
+.segment { background: #e9e9ee; }
+.smart .segment { background: var(--raise-dark); }
+aside .tag.warn, aside .tag.good { color: #c9c9d1; }
+.tile.teal .badge { box-shadow: none; }
