@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Import from './Import.jsx'
 
 const SAMPLE = `name,business,amount,due_date
 Priya,Priya Textiles,25000,2026-12-10
@@ -46,7 +47,10 @@ function readRows(text) {
   })).filter((r) => r.name && r.amount > 0 && /^\d{4}-\d{2}-\d{2}$/.test(r.dueDate))
 }
 
-export default function AddCustomer({ onAdd, onOpen, onCancel }) {
+const WAYS = { chat: 'WhatsApp chat', form: 'Type it in', csv: 'CSV file' }
+
+export default function AddCustomer({ customers, backend, onImport, onAdd, onOpen, onCancel }) {
+  const [way, setWay] = useState('chat')
   const [csv, setCsv] = useState('')
   const [notice, setNotice] = useState('')
   const preview = csv ? readRows(csv) : []
@@ -74,13 +78,13 @@ export default function AddCustomer({ onAdd, onOpen, onCancel }) {
   return (
     <>
       <header className="title">
-        <div>
-          <span className="mono">Workspace</span>
-          <h2>Add customer</h2>
+        <h2>Add customer</h2>
+        <div className="segment" role="group" aria-label="How to add">
+          {Object.entries(WAYS).map(([id, label]) => <button key={id} className={way === id ? 'on' : ''} aria-pressed={way === id} onClick={() => setWay(id)}>{label}</button>)}
         </div>
       </header>
-      <div className="split even">
-      <form className="panel form full" onSubmit={submit}>
+      {way === 'chat' && <Import customers={customers} backend={backend} onSave={onImport} />}
+      {way === 'form' && <form className="panel form full" onSubmit={submit}>
         <h3>New customer</h3>
         <label>Customer name<input name="name" required pattern=".*\S.*" /></label>
         <label>Business name<input name="business" required pattern=".*\S.*" /></label>
@@ -91,10 +95,10 @@ export default function AddCustomer({ onAdd, onOpen, onCancel }) {
           <button className="primary">Add</button>
           <button type="button" className="secondary" onClick={onCancel}>Cancel</button>
         </div>
-      </form>
+      </form>}
 
-      <section className="panel form full">
-        <h3>Or import a CSV</h3>
+      {way === 'csv' && <section className="panel form full">
+        <h3>Import a CSV</h3>
         <p className="muted">Columns: <code>name, business, amount, due_date</code> (YYYY-MM-DD), and <code>phone</code> if you have it. One customer per row.</p>
         <label>Pick a file<input type="file" accept=".csv,text/csv" onChange={onFile} /></label>
         <label>Or paste the CSV<textarea rows="5" value={csv} onChange={(e) => setCsv(e.target.value)} placeholder={SAMPLE} /></label>
@@ -117,8 +121,7 @@ export default function AddCustomer({ onAdd, onOpen, onCancel }) {
           </>
         )}
         {notice && <small role="status">{notice}</small>}
-      </section>
-      </div>
+      </section>}
     </>
   )
 }

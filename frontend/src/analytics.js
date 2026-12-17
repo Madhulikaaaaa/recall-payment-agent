@@ -32,20 +32,6 @@ export function totals(customers) {
   }
 }
 
-// For each strategy the owner has used, count how often a payment followed.
-export function strategyLeaderboard(customers) {
-  const table = {}
-  for (const c of customers) {
-    for (const e of c.events) {
-      if (e.type !== 'message' || !e.strategy) continue
-      const row = table[e.strategy] ||= { strategy: e.strategy, tried: 0, worked: 0 }
-      row.tried += 1
-      if (messageOutcome(c, e) === 'win') row.worked += 1
-    }
-  }
-  return Object.values(table).sort((a, b) => b.worked - a.worked || b.tried - a.tried)
-}
-
 // Recommendations the owner marked as sent (message events with a strategy and "Sent:" prefix).
 export function acceptedCount(customers) {
   return customers.flatMap((c) => c.events)

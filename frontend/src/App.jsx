@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ledger, useCustomers } from './store.js'
+import { ledger, newCustomer, shopId, useCustomers, useEdits, today, writerId } from './store.js'
+import { forMemory, lessons } from './lessons.js'
 import { post, useBackend } from './api.js'
 import Sidebar from './Sidebar.jsx'
 import Today from './Today.jsx'
@@ -13,23 +14,63 @@ import MemoryTest from './MemoryTest.jsx'
 import VoiceAgent from './VoiceAgent.jsx'
 
 export default function App() {
-  const { customers, addEvent, addCustomer, reset } = useCustomers()
+  const { customers, addEvent, saveCustomer, reset } = useCustomers()
+  const { edits, addEdit, forget } = useEdits()
   // A page name or a customer id. #desk/learn opens a page directly.
   const [view, setView] = useState(() => window.location.hash.split('/')[1] || (customers.length ? 'today' : 'add'))
   const [round, setRound] = useState(null) // kept here so leaving the page does not lose the approvals
   const [memory, setMemory] = useState(true)
   const backend = useBackend()
   const [synced, setSynced] = useState(0) // bumps when Hindsight has new memories
-  const [savedToMemory, setSavedToMemory] = useState(null) // the count from the last sync, if there has been one
   const [notice, setNotice] = useState('')
 
   const record = (id, event) => {
     addEvent(id, event)
     if (!backend.memory) return
-    post('events', { customer: customers.find((c) => c.id === id), event }).then(
+    const before = customers.find((c) => c.id === id)
+    post('events', { customer: before, event }).then(
       () => setSynced((n) => n + 1),
       () => setNotice('Not saved to memory. Press Sync memory.'),
     )
+    // A payment or a missed date settles whether the last message worked.
+    const after = customers.map((c) => (c.id === id ? { ...c, events: [...c.events, event] } : c))
+    saveLessons(after, customers).catch(() => setNotice('Not saved to memory. Press Sync memory.'))
+  }
+  // Sends the counts that changed, or all of them when there is nothing to compare with.
+  const saveLessons = async (now, before = []) => {
+    const old = new Set(forMemory(lessons(before)).map((l) => JSON.stringify(l)))
+    const changed = forMemory(lessons(now)).filter((l) => !old.has(JSON.stringify(l)))
+    if (changed.length) await post('lessons', { shop: shopId, lessons: changed }, 600000)
+    return changed.length
+  }
+
+  // The owner changed a draft before sending it: that is how Recall learns to write like them.
+  const learnStyle = (draft, sent) => {
+    const tidy = (text) => text.replace(/\s+/g, ' ').trim().slice(0, 600)
+    if (!tidy(sent) || tidy(draft) === tidy(sent)) return
+    const edit = { date: today, draft: tidy(draft), sent: tidy(sent) }
+    addEdit(edit)
+    if (backend.memory) post('style', { writer: writerId(), ...edit }).catch(() => setNotice('Your edit was not saved to memory.'))
+  }
+
+  const addCustomer = (details) => {
+    const customer = newCustomer(details)
+    saveCustomer(customer)
+    return customer.id
+  }
+  // Waits for Hindsight, so the first suggestion already knows the chat.
+  const importChat = async (customer) => {
+    saveCustomer(customer)
+    if (backend.memory && customer.events.length) {
+      try {
+        const { saved } = await post('sync', { customers: [customer] }, 180000)
+        setNotice(`${saved} memories saved`)
+        await saveLessons([...customers.filter((c) => c.id !== customer.id), customer], customers)
+      } catch {
+        setNotice('Not saved to memory. Press Sync memory.')
+      }
+    }
+    setView(customer.id)
   }
   // One customer at a time: saving takes a while, and this shows how far it has got.
   const sync = async () => {
@@ -39,11 +80,11 @@ export default function App() {
         setNotice(`Syncing ${n + 1} of ${customers.length}…`)
         saved += (await post('sync', { customers: [c] }, 600000)).saved
       }
-      setNotice(`${saved} memories in Hindsight`)
-      setSavedToMemory(saved)
+      setNotice('Saving what works in your shop…')
+      const learned = await saveLessons(customers)
+      setNotice(`${saved + learned} memories in Hindsight`)
     } catch {
       setNotice(`Sync stopped after ${saved} memories. Check the backend.`)
-      if (saved > 0) setSavedToMemory(saved)
     }
     setSynced((n) => n + 1)
   }
@@ -51,6 +92,7 @@ export default function App() {
   const startOver = () => {
     if (!window.confirm(ledger === 'demo' ? 'Reset the demo ledger?' : 'Remove every customer from your ledger? This cannot be undone.')) return
     reset()
+    forget()
     setRound(null)
     setView(ledger === 'demo' ? 'today' : 'add')
   }
@@ -67,17 +109,17 @@ export default function App() {
         {view === 'list' ? (
           <Customers customers={customers} onOpen={setView} />
         ) : view === 'add' ? (
-          <AddCustomer onAdd={addCustomer} onOpen={setView} onCancel={() => setView('today')} />
+          <AddCustomer customers={customers} backend={backend} onImport={importChat} onAdd={addCustomer} onOpen={setView} onCancel={() => setView('today')} />
         ) : view === 'round' ? (
-          <Round customers={customers} backend={backend} round={round} setRound={setRound} onRecord={record} onOpen={setView} />
+          <Round customers={customers} backend={backend} round={round} setRound={setRound} onRecord={record} onEdit={learnStyle} onOpen={setView} />
         ) : view === 'learn' ? (
-          <Learn customers={customers} backend={backend} onCompare={() => setView('memorytest')} />
+          <Learn customers={customers} backend={backend} edits={edits} onRound={() => setView('round')} onCompare={() => setView('memorytest')} />
         ) : view === 'analytics' ? (
-          <Analytics customers={customers} memories={savedToMemory} onOpen={setView} />
+          <Analytics customers={customers} onOpen={setView} />
         ) : view === 'memorytest' ? (
           <MemoryTest customers={customers} backend={backend} />
         ) : customer ? (
-          <Customer key={customer.id} customer={customer} customers={customers} memory={memory} setMemory={setMemory} onAdd={(e) => record(customer.id, e)} backend={backend} synced={synced} />
+          <Customer key={customer.id} customer={customer} customers={customers} memory={memory} setMemory={setMemory} onAdd={(e) => record(customer.id, e)} onEdit={learnStyle} backend={backend} synced={synced} />
         ) : (
           <Today customers={customers} onOpen={setView} onRound={() => setView('round')} />
         )}

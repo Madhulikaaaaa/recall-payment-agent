@@ -10,17 +10,22 @@ after the Saturday bazaar, but that knowledge lives in one person's head. Recall
 
 ## See it in 60 seconds
 
-1. **Daily round**: press *Start today's round*. 15 identical reminders become 6 messages, 2 calls, 2 visits and 7
+1. **Add customer, WhatsApp chat**: press *Try a sample chat*, then *Read this chat*. Recall finds the promises,
+   payments and reasons in a Hinglish chat, works out which promised days went by, and saves only what you tick.
+2. **Daily round**: press *Start today's round*. 15 identical reminders become 6 messages, 2 calls, 2 visits and 7
    customers left alone, each with the past event behind the decision. Nothing is sent until you approve it.
-2. **Watch it learn**: press *Play*. With no history Recall suggests a standard reminder. After Ramesh misses a
+3. **Watch it learn**: press *Play*. With no history Recall suggests a standard reminder. After Ramesh misses a
    date and asks to pay in parts, it offers two instalments, and it opens with that on his next bill.
-3. **Run live** (needs the backend): teaches a brand-new Hindsight memory the same history, one interaction at a time,
+4. **Run live** (needs the backend): teaches a brand-new Hindsight memory the same history, one interaction at a time,
    and asks it again along the way. These answers are not scripted.
-4. **Compare memory off and memory on** (at the end of Watch it learn): the same customer and bill, side by side.
+5. **Compare memory off and memory on** (at the end of Watch it learn): the same customer and bill, side by side.
 
 ## What it does
 
 - Daily round: a decision and a draft for every open bill, approved one by one
+- WhatsApp import: an exported chat becomes a ledger history, so nobody types in years of promises
+- Your style: change a draft before sending it, and the next drafts follow your greeting, language and length
+- Your shop: which approach gets paid in which situation, used for new customers who have no history yet
 - Watch it learn: rewind any customer and see the advice change with each interaction
 - Dashboard, customer profiles, promise tracking and analytics worked out from recorded events
 - Ask Recall: questions about one customer, answered from their record
@@ -41,12 +46,22 @@ agent can never chase someone before the day they promised. What to say, and why
 | recall | The matching memories go to Groq with that analysis, and Groq writes the suggestion | `Memory.recall` |
 | reflect | Backup if Groq fails: Hindsight writes the suggestion itself | `Memory.recommend` |
 | reflect | The owner asks a question about a customer | `Memory.reflect` |
+| retain | The owner changes a draft before sending it | `Memory.retain_edit` |
+| retain | A result is known: the running count for that approach is updated in place | `Memory.retain_lesson` |
+| recall | A suggestion is needed: the owner's own wording, and the shop's counts for a new customer | `Memory.recall_shop` |
+| reflect | "What Hindsight learned about you" and about the shop | `Memory.learned` |
 
 All of these are in `backend/memory.py`. One bank holds the business, and each memory is tagged
 `customer:<id>` so histories never mix. A payment is saved with the approach that led to it,
 so later suggestions can learn from what worked. Each memory is tagged by customer, invoice and event type, and carries the amount, promised date and
 outcome where there is one. Evidence under a suggestion is the facts Hindsight returns; it words them itself, so check them
 against the timeline.
+Shop counts are tagged `lessons:<shop>` and edits `style:<writer>`, apart from any customer. Shop counts hold only a
+situation, an approach and a result, never a customer's name. Edits keep the message as written, names included, and
+are recalled only for the person who wrote them.
+
+A draft is rejected and written again if it asks for money by a day that has passed or claims something was sent or
+attached (`backend/recommend.py`). In a chat, the words and dates always come from the chat itself, never from the model.
 Amounts above the unpaid balance and past follow-up dates are discarded. Confidence (low, medium,
 high) counts recorded payments and missed promises; it is not a model's self-rating. Switching memory
 off sends the model only the unpaid bill. Nothing is sent and no bill changes on its own.
@@ -79,6 +94,8 @@ Tests (no keys needed): `pip install httpx`, then `python test_app.py` in `backe
 ## Limits
 
 - The demo ledger is synthetic: the shop, customers and amounts are invented.
+- The chat reader takes the newest 120 messages, and sends them to Groq. Without Groq it uses a short phrase list.
+- "Came in after your messages" means a payment followed a message. It does not prove the message caused it.
 - The learning replay uses the fixed rules. Only *Run live* and suggestions marked Hindsight come from memory.
 - Each live run adds a new test customer's memories to the Hindsight bank.
 - Bills are stored in the browser; only the history is stored in Hindsight.

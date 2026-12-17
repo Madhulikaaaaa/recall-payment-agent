@@ -29,7 +29,7 @@ export function openDispute(customer, invoice) {
 }
 
 // What to say again once an approach has led to a payment.
-const REPEAT = {
+export const REPEAT = {
   'Instalment plan': (name, due, half) => ['Open with two instalments', `Hi ${name}, to keep it easy, could you pay ${half} now and the rest of the ${due} in 15 days?`],
   'Phone call': (name, due) => ['Call instead of texting', `Call script: "Hi ${name}, I'm calling about the ${due}. Which day can you send it?"`],
   'Evening call': (name, due) => ['Call after 7 PM', `Call script: "Hi ${name}, hope the shop went well today. Can we settle the ${due} this week?"`],
