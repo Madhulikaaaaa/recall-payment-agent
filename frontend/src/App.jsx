@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BarChart3, BookOpen, Download, FlaskConical, LayoutDashboard, Plus, RefreshCw, RotateCcw, Search, Users } from 'lucide-react'
+import { BarChart3, BookOpen, Brain, Download, FlaskConical, LayoutDashboard, Plus, RefreshCw, RotateCcw, Search, Users } from 'lucide-react'
 import { rupees } from './advice.js'
 import { exportCsv, isOverdue, missedCount, owed, useCustomers } from './store.js'
 import { post, useBackend } from './api.js'
@@ -12,6 +12,8 @@ import MemoryTest from './MemoryTest.jsx'
 import Playbook from './Playbook.jsx'
 import { status } from './advice.js'
 import { today } from './store.js'
+import VoiceAgent from './VoiceAgent.jsx'
+import MemoryBrain from './MemoryBrain.jsx'
 
 const FILTERS = {
   All: () => true,
@@ -90,6 +92,9 @@ export default function App() {
         <button className={view === 'memorytest' ? 'nav active' : 'nav'} onClick={() => setView('memorytest')}>
           <FlaskConical size={17} /> Memory test
         </button>
+        <button className={view === 'brain' ? 'nav active' : 'nav'} onClick={() => setView('brain')}>
+          <Brain size={17} /> Memory Brain
+        </button>
         <span className="mono section">Accounts</span>
         <label className="search">
           <Search size={15} />
@@ -136,6 +141,7 @@ export default function App() {
       </aside>
 
       <div className="content">
+        <VoiceAgent customers={customers} onRecord={record} onNavigate={setView} />
         {view === 'list' ? (
           <Customers customers={customers} onOpen={setView} />
         ) : view === 'add' ? (
@@ -146,6 +152,8 @@ export default function App() {
           <Playbook customers={customers} />
         ) : view === 'memorytest' ? (
           <MemoryTest customers={customers} backend={backend} />
+        ) : view === 'brain' ? (
+          <MemoryBrain customers={customers} onNavigate={setView} />
         ) : customer ? (
           <Customer key={customer.id} customer={customer} customers={customers} memory={memory} setMemory={setMemory} onAdd={(e) => record(customer.id, e)} backend={backend} synced={synced} />
         ) : (

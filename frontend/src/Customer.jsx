@@ -9,6 +9,7 @@ import { stages } from './evolution.js'
 import { suggestionFor } from './playbook.js'
 import Ask from './Ask.jsx'
 import PromiseTracker from './PromiseTracker.jsx'
+import ConflictBanner from './ConflictBanner.jsx'
 import { Bills, Records, Timeline } from './Profile.jsx'
 
 const KINDS = { promise: 'Promise', broken_promise: 'Missed promise', payment: 'Payment', reply: 'Reply', message: 'You sent', feedback: 'Feedback' }
@@ -47,6 +48,7 @@ export default function Customer({ customer, customers, memory, setMemory, onAdd
         ))}
       </div>
 
+      <ConflictBanner customer={customer} />
       <Score customer={customer} />
       {customers && <PlaybookHint customer={customer} customers={customers} />}
 
