@@ -1,24 +1,28 @@
 {
-  "note": "All customers and records are made up.",
+  "note": "Fictional but realistic small-business credit data for demonstration.",
   "today": "2026-12-17",
   "customers": [
     {
       "id": "ramesh",
-      "name": "Ramesh",
-      "business": "Ramesh Cloth House",
+      "name": "Ramesh Agarwal",
+      "business": "Agarwal Cloth House",
+      "phone": "9876543210",
+      "city": "Pune",
+      "segment": "Retail - Textiles",
+      "since": "2024-03",
       "invoices": [
         {
-          "id": "INV-101",
-          "amount": 15000,
+          "id": "INV-1001",
+          "amount": 47500,
           "due_date": "2026-08-20",
-          "paid": 15000,
+          "paid": 47500,
           "status": "paid",
           "terms_days": 30,
           "issued_date": "2026-07-21"
         },
         {
-          "id": "INV-118",
-          "amount": 20000,
+          "id": "INV-1042",
+          "amount": 62000,
           "due_date": "2026-11-25",
           "paid": 0,
           "status": "unpaid",
@@ -30,96 +34,100 @@
         {
           "date": "2026-08-25",
           "type": "message",
-          "invoice_id": "INV-101",
-          "text": "Sent a reminder for Rs 15,000.",
-          "strategy": "Reminder"
+          "invoice_id": "INV-1001",
+          "text": "Sent WhatsApp reminder for Rs 47,500 (INV-1001).",
+          "strategy": "WhatsApp reminder"
         },
         {
           "date": "2026-08-28",
           "type": "promise",
-          "invoice_id": "INV-101",
-          "text": "Ramesh promised to pay the full Rs 15,000 on 4 September.",
+          "invoice_id": "INV-1001",
+          "text": "Ramesh promised to pay the full Rs 47,500 by 4 September.",
           "promise_date": "2026-09-04"
         },
         {
           "date": "2026-09-05",
           "type": "broken_promise",
-          "invoice_id": "INV-101",
-          "text": "Ramesh did not pay on 4 September."
+          "invoice_id": "INV-1001",
+          "text": "Payment not received by promised date."
         },
         {
           "date": "2026-09-07",
           "type": "message",
-          "invoice_id": "INV-101",
-          "text": "Offered two instalments of Rs 7,500.",
-          "strategy": "Two instalments"
+          "invoice_id": "INV-1001",
+          "text": "Offered two instalments of Rs 23,750 each.",
+          "strategy": "Instalment plan"
         },
         {
-          "date": "2026-09-08",
+          "date": "2026-09-10",
           "type": "payment",
-          "invoice_id": "INV-101",
-          "text": "Ramesh paid the first Rs 7,500.",
-          "amount": 7500
+          "invoice_id": "INV-1001",
+          "text": "Ramesh paid first instalment of Rs 23,750 via NEFT.",
+          "amount": 23750
         },
         {
-          "date": "2026-09-22",
+          "date": "2026-09-25",
           "type": "payment",
-          "invoice_id": "INV-101",
-          "text": "Ramesh paid the remaining Rs 7,500.",
-          "amount": 7500
+          "invoice_id": "INV-1001",
+          "text": "Ramesh paid remaining Rs 23,750 via NEFT.",
+          "amount": 23750
         },
         {
           "date": "2026-11-28",
           "type": "message",
-          "invoice_id": "INV-118",
-          "text": "Sent a reminder for Rs 20,000.",
-          "strategy": "Reminder"
+          "invoice_id": "INV-1042",
+          "text": "Sent WhatsApp reminder for Rs 62,000.",
+          "strategy": "WhatsApp reminder"
         },
         {
           "date": "2026-11-30",
           "type": "promise",
-          "invoice_id": "INV-118",
-          "text": "Ramesh said: 'Friday pakka', meaning 4 December.",
+          "invoice_id": "INV-1042",
+          "text": "Ramesh said: 'Friday pakka, bhai.' Meaning 4 December.",
           "promise_date": "2026-12-04"
         },
         {
           "date": "2026-12-05",
           "type": "broken_promise",
-          "invoice_id": "INV-118",
-          "text": "Ramesh did not pay on 4 December."
+          "invoice_id": "INV-1042",
+          "text": "No payment received by 4 December."
         },
         {
           "date": "2026-12-07",
           "type": "promise",
-          "invoice_id": "INV-118",
-          "text": "Ramesh promised to pay on 11 December.",
+          "invoice_id": "INV-1042",
+          "text": "Ramesh promised to pay on 11 December after Datta Jayanti.",
           "promise_date": "2026-12-11"
         },
         {
           "date": "2026-12-12",
           "type": "broken_promise",
-          "invoice_id": "INV-118",
-          "text": "Ramesh did not pay on 11 December."
+          "invoice_id": "INV-1042",
+          "text": "Second missed promise. No payment received."
         }
       ]
     },
     {
       "id": "sunita",
-      "name": "Sunita",
-      "business": "Sunita Boutique",
+      "name": "Sunita Deshmukh",
+      "business": "Deshmukh Boutique & Blouses",
+      "phone": "9823456789",
+      "city": "Pune",
+      "segment": "Retail - Fashion",
+      "since": "2025-01",
       "invoices": [
         {
-          "id": "INV-102",
-          "amount": 12000,
+          "id": "INV-1008",
+          "amount": 34000,
           "due_date": "2026-10-10",
-          "paid": 12000,
+          "paid": 34000,
           "status": "paid",
           "terms_days": 30,
           "issued_date": "2026-09-10"
         },
         {
-          "id": "INV-121",
-          "amount": 9000,
+          "id": "INV-1045",
+          "amount": 28500,
           "due_date": "2026-12-12",
           "paid": 0,
           "status": "unpaid",
@@ -131,45 +139,49 @@
         {
           "date": "2026-10-09",
           "type": "payment",
-          "invoice_id": "INV-102",
-          "text": "Sunita paid Rs 12,000 one day early.",
-          "amount": 12000
+          "invoice_id": "INV-1008",
+          "text": "Sunita paid Rs 34,000 one day early via UPI.",
+          "amount": 34000
         },
         {
           "date": "2026-12-14",
           "type": "message",
-          "invoice_id": "INV-121",
-          "text": "Sent a short friendly reminder for Rs 9,000.",
+          "invoice_id": "INV-1045",
+          "text": "Sent a polite WhatsApp reminder for Rs 28,500.",
           "strategy": "Friendly reminder"
         },
         {
           "date": "2026-12-15",
           "type": "promise",
-          "invoice_id": "INV-121",
-          "text": "Sunita promised to pay on 19 December.",
+          "invoice_id": "INV-1045",
+          "text": "Sunita promised to pay on 19 December after her Diwali stock sale settles.",
           "promise_date": "2026-12-19"
         }
       ]
     },
     {
       "id": "imran",
-      "name": "Imran",
-      "business": "Imran Tailors",
+      "name": "Imran Shaikh",
+      "business": "Shaikh Tailoring & Alteration",
+      "phone": "9881234567",
+      "city": "Pimpri-Chinchwad",
+      "segment": "Service - Tailoring",
+      "since": "2024-06",
       "invoices": [
         {
-          "id": "INV-105",
-          "amount": 18000,
+          "id": "INV-1012",
+          "amount": 51000,
           "due_date": "2026-10-15",
-          "paid": 18000,
+          "paid": 51000,
           "status": "paid",
           "terms_days": 30,
           "issued_date": "2026-09-15"
         },
         {
-          "id": "INV-122",
-          "amount": 24000,
+          "id": "INV-1048",
+          "amount": 73000,
           "due_date": "2026-12-01",
-          "paid": 8000,
+          "paid": 24000,
           "status": "unpaid",
           "terms_days": 30,
           "issued_date": "2026-11-01"
@@ -179,48 +191,59 @@
         {
           "date": "2026-10-18",
           "type": "reply",
-          "invoice_id": "INV-105",
-          "text": "Imran said he can only pay in parts."
+          "invoice_id": "INV-1012",
+          "text": "Imran said he can only pay in parts due to wedding season expenses."
         },
         {
           "date": "2026-11-05",
           "type": "payment",
-          "invoice_id": "INV-105",
-          "text": "Imran finished paying Rs 18,000 in three parts.",
-          "amount": 18000
+          "invoice_id": "INV-1012",
+          "text": "Imran completed Rs 51,000 payment in three NEFT transfers.",
+          "amount": 51000
         },
         {
           "date": "2026-12-04",
           "type": "reply",
-          "invoice_id": "INV-122",
-          "text": "Imran asked to pay in three parts again."
+          "invoice_id": "INV-1048",
+          "text": "Imran requested three-part payment again. Wedding season is tight."
         },
         {
           "date": "2026-12-08",
           "type": "payment",
-          "invoice_id": "INV-122",
-          "text": "Imran paid Rs 8,000.",
-          "amount": 8000
+          "invoice_id": "INV-1048",
+          "text": "Imran paid first instalment Rs 24,000 via Google Pay.",
+          "amount": 24000
+        },
+        {
+          "date": "2026-12-14",
+          "type": "promise",
+          "invoice_id": "INV-1048",
+          "text": "Imran promised next Rs 25,000 by 22 December.",
+          "promise_date": "2026-12-22"
         }
       ]
     },
     {
       "id": "meena",
-      "name": "Meena",
-      "business": "Meena Sarees",
+      "name": "Meena Patil",
+      "business": "Patil Sarees & Dress Material",
+      "phone": "9765432198",
+      "city": "Satara",
+      "segment": "Wholesale - Textiles",
+      "since": "2023-11",
       "invoices": [
         {
-          "id": "INV-108",
-          "amount": 30000,
+          "id": "INV-1015",
+          "amount": 95000,
           "due_date": "2026-09-30",
-          "paid": 30000,
+          "paid": 95000,
           "status": "paid",
           "terms_days": 30,
           "issued_date": "2026-08-31"
         },
         {
-          "id": "INV-123",
-          "amount": 26000,
+          "id": "INV-1050",
+          "amount": 82000,
           "due_date": "2026-12-05",
           "paid": 0,
           "status": "unpaid",
@@ -232,50 +255,61 @@
         {
           "date": "2026-10-03",
           "type": "message",
-          "invoice_id": "INV-108",
-          "text": "Sent a text reminder; no reply.",
-          "strategy": "Text reminder"
+          "invoice_id": "INV-1015",
+          "text": "Sent SMS reminder. No reply.",
+          "strategy": "SMS reminder"
         },
         {
           "date": "2026-10-08",
           "type": "message",
-          "invoice_id": "INV-108",
-          "text": "Called Meena on the phone.",
+          "invoice_id": "INV-1015",
+          "text": "Called Meena directly on phone.",
           "strategy": "Phone call"
         },
         {
           "date": "2026-10-10",
           "type": "payment",
-          "invoice_id": "INV-108",
-          "text": "Meena paid Rs 30,000 two days after the phone call.",
-          "amount": 30000
+          "invoice_id": "INV-1015",
+          "text": "Meena paid Rs 95,000 via cheque two days after phone call.",
+          "amount": 95000
         },
         {
           "date": "2026-12-09",
           "type": "message",
-          "invoice_id": "INV-123",
-          "text": "Sent a text reminder; no reply.",
-          "strategy": "Text reminder"
+          "invoice_id": "INV-1050",
+          "text": "Sent WhatsApp message. No reply yet.",
+          "strategy": "WhatsApp reminder"
+        },
+        {
+          "date": "2026-12-14",
+          "type": "message",
+          "invoice_id": "INV-1050",
+          "text": "Called Meena. She said market is slow after Diwali.",
+          "strategy": "Phone call"
         }
       ]
     },
     {
       "id": "joseph",
-      "name": "Joseph",
-      "business": "Joseph Uniforms",
+      "name": "Joseph Fernandes",
+      "business": "Fernandes School Uniforms",
+      "phone": "9922334455",
+      "city": "Pune",
+      "segment": "Wholesale - Uniforms",
+      "since": "2024-01",
       "invoices": [
         {
-          "id": "INV-110",
-          "amount": 42000,
+          "id": "INV-1020",
+          "amount": 125000,
           "due_date": "2026-10-31",
-          "paid": 42000,
+          "paid": 125000,
           "status": "paid",
           "terms_days": 30,
           "issued_date": "2026-10-01"
         },
         {
-          "id": "INV-124",
-          "amount": 38000,
+          "id": "INV-1052",
+          "amount": 115000,
           "due_date": "2026-11-30",
           "paid": 0,
           "status": "unpaid",
@@ -287,48 +321,52 @@
         {
           "date": "2026-11-03",
           "type": "reply",
-          "invoice_id": "INV-110",
-          "text": "Joseph said his school clients pay him on the 10th."
+          "invoice_id": "INV-1020",
+          "text": "Joseph said his school clients pay on the 10th of each month."
         },
         {
           "date": "2026-11-11",
           "type": "payment",
-          "invoice_id": "INV-110",
-          "text": "Joseph paid Rs 42,000 on 11 November.",
-          "amount": 42000
+          "invoice_id": "INV-1020",
+          "text": "Joseph paid Rs 1,25,000 via RTGS on 11 November.",
+          "amount": 125000
         },
         {
           "date": "2026-12-11",
           "type": "reply",
-          "invoice_id": "INV-124",
-          "text": "Joseph said the bank transfer is delayed."
+          "invoice_id": "INV-1052",
+          "text": "Joseph said the school has delayed their payment to him."
         },
         {
           "date": "2026-12-15",
           "type": "promise",
-          "invoice_id": "INV-124",
-          "text": "Joseph promised to pay on 21 December.",
+          "invoice_id": "INV-1052",
+          "text": "Joseph promised to pay Rs 1,15,000 by 21 December once school releases funds.",
           "promise_date": "2026-12-21"
         }
       ]
     },
     {
       "id": "farah",
-      "name": "Farah",
-      "business": "Farah Designs",
+      "name": "Farah Ansari",
+      "business": "Ansari Interior Fabrics",
+      "phone": "9834567890",
+      "city": "Pune",
+      "segment": "Retail - Interiors",
+      "since": "2025-04",
       "invoices": [
         {
-          "id": "INV-112",
-          "amount": 7500,
+          "id": "INV-1025",
+          "amount": 21000,
           "due_date": "2026-11-10",
-          "paid": 7500,
+          "paid": 21000,
           "status": "paid",
           "terms_days": 30,
           "issued_date": "2026-10-11"
         },
         {
-          "id": "INV-125",
-          "amount": 11000,
+          "id": "INV-1055",
+          "amount": 36500,
           "due_date": "2026-12-20",
           "paid": 0,
           "status": "unpaid",
@@ -340,27 +378,31 @@
         {
           "date": "2026-11-09",
           "type": "message",
-          "invoice_id": "INV-112",
-          "text": "Sent a UPI payment link.",
+          "invoice_id": "INV-1025",
+          "text": "Sent UPI payment link via WhatsApp.",
           "strategy": "UPI link"
         },
         {
           "date": "2026-11-10",
           "type": "payment",
-          "invoice_id": "INV-112",
-          "text": "Farah paid Rs 7,500 by UPI on the due date after receiving a UPI link.",
-          "amount": 7500
+          "invoice_id": "INV-1025",
+          "text": "Farah paid Rs 21,000 by UPI on the due date itself.",
+          "amount": 21000
         }
       ]
     },
     {
       "id": "vikram",
-      "name": "Vikram",
-      "business": "Vikram Traders",
+      "name": "Vikram Joshi",
+      "business": "Joshi Traders & Suppliers",
+      "phone": "9850098500",
+      "city": "Nashik",
+      "segment": "Wholesale - General",
+      "since": "2023-08",
       "invoices": [
         {
-          "id": "INV-099",
-          "amount": 55000,
+          "id": "INV-0987",
+          "amount": 175000,
           "due_date": "2026-09-15",
           "paid": 0,
           "status": "unpaid",
@@ -372,48 +414,65 @@
         {
           "date": "2026-09-20",
           "type": "promise",
-          "invoice_id": "INV-099",
-          "text": "Vikram promised to pay next week.",
+          "invoice_id": "INV-0987",
+          "text": "Vikram said he will clear it next week.",
           "promise_date": "2026-09-27"
         },
         {
           "date": "2026-10-01",
           "type": "broken_promise",
-          "invoice_id": "INV-099",
-          "text": "Vikram did not pay."
+          "invoice_id": "INV-0987",
+          "text": "No payment received. Third follow-up sent."
         },
         {
           "date": "2026-10-15",
           "type": "reply",
-          "invoice_id": "INV-099",
-          "text": "Vikram disputed the quantity on the bill."
+          "invoice_id": "INV-0987",
+          "text": "Vikram disputed the quantity on the delivery challan."
         },
         {
           "date": "2026-11-02",
           "type": "message",
-          "invoice_id": "INV-099",
-          "text": "Shared the signed delivery note; no reply.",
+          "invoice_id": "INV-0987",
+          "text": "Shared signed delivery challan and LR copy as proof.",
           "strategy": "Delivery proof"
+        },
+        {
+          "date": "2026-11-20",
+          "type": "promise",
+          "invoice_id": "INV-0987",
+          "text": "Vikram acknowledged the proof. Promised to pay by month-end.",
+          "promise_date": "2026-11-30"
+        },
+        {
+          "date": "2026-12-02",
+          "type": "broken_promise",
+          "invoice_id": "INV-0987",
+          "text": "Second broken promise. Rs 1,75,000 still outstanding."
         }
       ]
     },
     {
       "id": "kavita",
-      "name": "Kavita",
-      "business": "Kavita Collections",
+      "name": "Kavita Kulkarni",
+      "business": "Kulkarni Collections",
+      "phone": "9860012345",
+      "city": "Pune",
+      "segment": "Retail - Ethnic Wear",
+      "since": "2025-02",
       "invoices": [
         {
-          "id": "INV-115",
-          "amount": 16000,
+          "id": "INV-1030",
+          "amount": 48000,
           "due_date": "2026-11-20",
-          "paid": 16000,
+          "paid": 48000,
           "status": "paid",
           "terms_days": 30,
           "issued_date": "2026-10-21"
         },
         {
-          "id": "INV-126",
-          "amount": 14000,
+          "id": "INV-1058",
+          "amount": 42000,
           "due_date": "2026-12-15",
           "paid": 0,
           "status": "unpaid",
@@ -425,42 +484,53 @@
         {
           "date": "2026-11-22",
           "type": "reply",
-          "invoice_id": "INV-115",
-          "text": "Kavita asked not to be messaged before noon."
+          "invoice_id": "INV-1030",
+          "text": "Kavita asked not to be messaged before noon. She is at the shop only after 12."
         },
         {
           "date": "2026-11-23",
           "type": "message",
-          "invoice_id": "INV-115",
-          "text": "Sent a polite message in the afternoon.",
+          "invoice_id": "INV-1030",
+          "text": "Sent a polite WhatsApp message at 1 PM.",
           "strategy": "Afternoon message"
         },
         {
           "date": "2026-11-24",
           "type": "payment",
-          "invoice_id": "INV-115",
-          "text": "Kavita paid Rs 16,000 after a polite afternoon message.",
-          "amount": 16000
+          "invoice_id": "INV-1030",
+          "text": "Kavita paid Rs 48,000 via NEFT after the afternoon message.",
+          "amount": 48000
+        },
+        {
+          "date": "2026-12-16",
+          "type": "message",
+          "invoice_id": "INV-1058",
+          "text": "Sent afternoon WhatsApp reminder for Rs 42,000 (respecting her noon preference).",
+          "strategy": "Afternoon message"
         }
       ]
     },
     {
       "id": "deepak",
-      "name": "Deepak",
-      "business": "Deepak Garments",
+      "name": "Deepak Bhosale",
+      "business": "Bhosale Garments Pvt Ltd",
+      "phone": "9922887766",
+      "city": "Pune",
+      "segment": "Wholesale - Garments",
+      "since": "2024-09",
       "invoices": [
         {
-          "id": "INV-116",
-          "amount": 22000,
+          "id": "INV-1033",
+          "amount": 68000,
           "due_date": "2026-11-15",
-          "paid": 22000,
+          "paid": 68000,
           "status": "paid",
           "terms_days": 30,
           "issued_date": "2026-10-16"
         },
         {
-          "id": "INV-127",
-          "amount": 21000,
+          "id": "INV-1060",
+          "amount": 54000,
           "due_date": "2026-12-10",
           "paid": 0,
           "status": "unpaid",
@@ -472,27 +542,44 @@
         {
           "date": "2026-11-17",
           "type": "message",
-          "invoice_id": "INV-116",
-          "text": "Offered a 2 percent discount for paying within three days.",
+          "invoice_id": "INV-1033",
+          "text": "Offered 2% early-payment discount if paid within 3 days.",
           "strategy": "Early-payment discount"
         },
         {
           "date": "2026-11-19",
           "type": "payment",
-          "invoice_id": "INV-116",
-          "text": "Deepak paid Rs 22,000 and took the discount.",
-          "amount": 22000
+          "invoice_id": "INV-1033",
+          "text": "Deepak paid Rs 68,000 via RTGS and availed the 2% discount.",
+          "amount": 68000
+        },
+        {
+          "date": "2026-12-12",
+          "type": "message",
+          "invoice_id": "INV-1060",
+          "text": "Sent WhatsApp reminder with 2% discount offer for early payment.",
+          "strategy": "Early-payment discount"
+        },
+        {
+          "date": "2026-12-14",
+          "type": "reply",
+          "invoice_id": "INV-1060",
+          "text": "Deepak said he will pay after receiving payment from his buyer in Mumbai."
         }
       ]
     },
     {
       "id": "anita",
-      "name": "Anita",
-      "business": "Anita Home Linen",
+      "name": "Anita Wagh",
+      "business": "Wagh Home Furnishings",
+      "phone": "9870011223",
+      "city": "Pune",
+      "segment": "Retail - Home Textiles",
+      "since": "2025-08",
       "invoices": [
         {
-          "id": "INV-128",
-          "amount": 8500,
+          "id": "INV-1062",
+          "amount": 29000,
           "due_date": "2026-12-16",
           "paid": 0,
           "status": "unpaid",

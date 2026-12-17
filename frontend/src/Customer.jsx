@@ -116,6 +116,30 @@ export default function Customer({ customer, customers, memory, setMemory, onAdd
                   <small>Business</small>
                   <span>{customer.business}</span>
                 </div>
+                {customer.phone && (
+                  <div className="cust-info-row">
+                    <small>Phone</small>
+                    <span>{customer.phone}</span>
+                  </div>
+                )}
+                {customer.city && (
+                  <div className="cust-info-row">
+                    <small>City</small>
+                    <span>{customer.city}</span>
+                  </div>
+                )}
+                {customer.segment && (
+                  <div className="cust-info-row">
+                    <small>Segment</small>
+                    <span>{customer.segment}</span>
+                  </div>
+                )}
+                {customer.since && (
+                  <div className="cust-info-row">
+                    <small>Customer since</small>
+                    <span>{new Date(customer.since + '-01').toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span>
+                  </div>
+                )}
                 {invoice && (
                   <>
                     <div className="cust-info-row">
