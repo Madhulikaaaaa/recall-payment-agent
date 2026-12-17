@@ -307,3 +307,23 @@ code { background: var(--wash); padding: 1px 6px; border-radius: 4px; font-famil
 .auto-step svg { color: var(--pink); flex-shrink: 0; margin-top: 2px; }
 .auto-step strong { font-size: 13px; display: block; margin-bottom: 2px; }
 .auto-step small { color: var(--muted); font-size: 12px; }
+
+/* ── Conflict detection ───────────────────────────────────────────── */
+.conflict-clean { display: flex; align-items: center; gap: .5rem; color: var(--green, #2e7d32); background: var(--lime-soft); border-left: 3px solid var(--lime); }
+.conflict-banner { padding: 1rem; }
+.conflict-head { display: flex; align-items: center; gap: .6rem; margin-bottom: .75rem; color: var(--pink-deep); }
+.conflict-head small { display: block; }
+.conflict-item { display: flex; gap: .6rem; padding: .6rem .7rem; border-radius: 8px; margin-bottom: .4rem; }
+.conflict-item.warning { background: var(--pink-soft); border-left: 3px solid var(--pink); }
+.conflict-item.info { background: var(--violet-soft, #f0eaf8); border-left: 3px solid var(--violet, #8b5cf6); }
+.conflict-icon { flex-shrink: 0; padding-top: 2px; }
+.conflict-item.warning .conflict-icon { color: var(--pink-deep); }
+.conflict-item.info .conflict-icon { color: var(--violet, #8b5cf6); }
+.conflict-body { flex: 1; min-width: 0; }
+.conflict-body strong { display: block; font-size: .85rem; }
+.conflict-body p { font-size: .82rem; color: var(--muted); margin: .2rem 0; }
+.conflict-events { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .3rem; }
+.conflict-event { font-size: .72rem; background: var(--wash); padding: 2px 6px; border-radius: 4px; font-family: var(--mono); }
+.conflict-dismiss { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); cursor: pointer; font-size: .9rem; display: flex; align-items: center; justify-content: center; align-self: center; }
+.conflict-dismiss:hover { background: var(--lime-soft); border-color: var(--lime); }
+.conflict-resolved { text-align: center; color: var(--green, #2e7d32); font-size: .82rem; display: flex; align-items: center; justify-content: center; gap: .3rem; margin-top: .4rem; }
