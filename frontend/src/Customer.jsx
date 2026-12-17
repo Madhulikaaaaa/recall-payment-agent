@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { AlertTriangle, Footprints, Hourglass, Zap, TrendingUp, Clock, FileText } from 'lucide-react'
 import { advise, balance, formatDate, openInvoice, rupees } from './advice.js'
 import { decide } from './round.js'
-import { missedCount, today } from './store.js'
+import { fromShop, missedCount, today } from './store.js'
+import { adviseWithShop } from './lessons.js'
+import { readLines } from './Import.jsx'
 import { post } from './api.js'
 import { behaviourScore } from './score.js'
 import { whatIf, worksFor } from './analytics.js'
@@ -36,9 +38,9 @@ function PlanNote({ decision }) {
   )
 }
 
-export default function Customer({ customer, customers, memory, setMemory, onAdd, backend, synced }) {
+export default function Customer({ customer, customers, memory, setMemory, onAdd, onEdit, backend, synced }) {
   const invoice = openInvoice(customer)
-  const { advice, source } = useAdvice(customer, memory, backend, synced)
+  const { advice, source } = useAdvice(customer, customers, memory, backend, synced)
   const promises = customer.events.filter((e) => e.type === 'promise').length
   const payments = customer.events.filter((e) => e.type === 'payment').length
   const [tab, setTab] = useState('action')
@@ -96,8 +98,8 @@ export default function Customer({ customer, customers, memory, setMemory, onAdd
           <>
             {memory && <PlanNote decision={decide(customer, today)} />}
             {invoice && !advice && <section className="panel muted">Recall is thinking…</section>}
-            {advice && <Advice key={`${memory} ${advice.message}`} source={source} advice={advice} memory={memory} onSent={onAdd} invoiceId={invoice.id} />}
-            {invoice && <ReplyForm invoiceId={invoice.id} onAdd={onAdd} />}
+            {advice && <Advice key={`${memory} ${advice.message}`} source={source} advice={advice} memory={memory} onSent={onAdd} onEdit={onEdit} invoiceId={invoice.id} />}
+            {invoice && <ReplyForm invoiceId={invoice.id} onAdd={onAdd} ai={backend.ai} />}
             {backend.memory && <Ask key={customer.id} customer={customer} />}
           </>
         )}
@@ -199,19 +201,19 @@ const tidy = (memory) => {
 }
 
 // Asks the backend for a suggestion. Falls back to fixed rules, and says so.
-function useAdvice(customer, memory, backend, synced) {
+function useAdvice(customer, customers, memory, backend, synced) {
   const live = memory ? backend.memory : backend.ai
   const key = JSON.stringify([customer, memory, synced])
   const [result, setResult] = useState({})
-  const rules = () => ({ advice: advise(customer, today, memory), source: 'Offline preview: fixed rules, not AI' })
+  const rules = () => ({ advice: memory ? adviseWithShop(customer, customers, today) : advise(customer, today, false), source: 'Offline preview: fixed rules, not AI' })
 
   useEffect(() => {
     if (!live || !openInvoice(customer)) return
     let current = true
-    post('advice', { customer, today, use_memory: memory }, 120000).then(
+    post('advice', { customer, today, use_memory: memory, ...(memory && fromShop()) }, 120000).then(
       (a) => current && setResult({
         key,
-        advice: { ...a, evidence: a.evidence.map(tidy) },
+        advice: { ...a, evidence: a.evidence.map(tidy), shop_evidence: a.shop_evidence?.map((e) => tidy(e).text) },
         source: a.source === 'reflect+groq'
           ? 'Hindsight reflect on this history, written by Groq'
           : a.source === 'reflect' ? "Hindsight reflect on this customer\u2019s history" : 'Written by Groq with no memory',
@@ -226,7 +228,7 @@ function useAdvice(customer, memory, backend, synced) {
   return result.key === key ? result : { advice: null }
 }
 
-function Advice({ advice, source, memory, invoiceId, onSent }) {
+function Advice({ advice, source, memory, invoiceId, onSent, onEdit }) {
   const [tone, setTone] = useState('Friendly')
   const [text, setText] = useState(advice.message)
   const [note, setNote] = useState('')
@@ -239,6 +241,7 @@ function Advice({ advice, source, memory, invoiceId, onSent }) {
   const subject = `${invoiceId}: ${advice.title}`
   const mailto = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`
   const sent = () => {
+    if (memory) onEdit(advice.message, text)
     onSent({ date: today, type: 'message', invoice_id: invoiceId, text: `Sent: ${text}`, strategy: (advice.strategy ?? advice.title).slice(0, 60) })
     setNote('Saved to history')
   }
@@ -251,7 +254,7 @@ function Advice({ advice, source, memory, invoiceId, onSent }) {
     <section className={memory ? 'panel advice smart' : 'panel advice'}>
       <div className="title">
         <div>
-          <small className="label">{!memory ? 'Generic reminder' : advice.evidence.length ? "Based on this customer\u2019s history" : 'No history used'}</small>
+          <small className="label">{!memory ? 'Generic reminder' : advice.evidence.length ? "Based on this customer\u2019s history" : advice.shop_evidence?.length ? 'From similar customers in your shop' : 'No history used'}</small>
           <h3>{advice.title}</h3>
         </div>
         <div className="segment small">
@@ -262,7 +265,7 @@ function Advice({ advice, source, memory, invoiceId, onSent }) {
           ))}
         </div>
       </div>
-      <small className="source">{source}</small>
+      <small className="source">{source}{advice.style_edits > 0 && `. In your style, from ${advice.style_edits} ${advice.style_edits === 1 ? 'edit' : 'edits'}`}</small>
       <textarea value={text} onChange={(e) => setText(e.target.value)} rows="3" aria-label="Message" />
       <p className="muted">{advice.reason}</p>
       {advice.confidence && (
@@ -281,6 +284,12 @@ function Advice({ advice, source, memory, invoiceId, onSent }) {
               {e.text}
             </p>
           ))}
+        </div>
+      )}
+      {advice.shop_evidence?.length > 0 && (
+        <div className="evidence">
+          <small className="label">What works in your shop · no names</small>
+          {advice.shop_evidence.slice(0, 3).map((e, i) => <p key={i}>{e}</p>)}
         </div>
       )}
       <div className="actions">
@@ -367,7 +376,8 @@ function Score({ customer }) {
   )
 }
 
-function ReplyForm({ invoiceId, onAdd }) {
+function ReplyForm({ invoiceId, onAdd, ai }) {
+  const [hint, setHint] = useState('')
   const [type, setType] = useState('reply')
   const [text, setText] = useState('')
   const [amount, setAmount] = useState('')
@@ -376,9 +386,21 @@ function ReplyForm({ invoiceId, onAdd }) {
   const promising = type === 'promise'
   const ready = paying ? Number(amount) > 0 : text.trim() !== '' && (!promising || due !== '')
 
+  // Works out what a pasted reply means and fills in the form. The owner still presses Save.
+  const read = async () => {
+    setHint('Reading…')
+    const { events: [found], by } = await readLines([{ date: today, sender: 'customer', text: text.trim() }], ai)
+    if (!found) return setHint('No promise, payment or reason found. Choose the type yourself.')
+    setType(found.type)
+    setAmount(found.amount ? String(found.amount) : '')
+    setDue(found.promise_date ?? '')
+    setHint(`${found.type === 'promise' && !found.promise_date ? 'A promise with no day. Add one, or save it as a reply' : KINDS[found.type]}. ${by}.`)
+  }
+
   const submit = (e) => {
     e.preventDefault()
     if (!ready) return
+    setHint('')
     const note = paying ? [`Paid ${rupees(Number(amount))}.`, text.trim()].join(' ').trim() : text.trim()
     onAdd({ date: today, type, invoice_id: invoiceId, text: note, ...(paying && { amount: Number(amount) }), ...(promising && { promise_date: due }) })
     setText('')
@@ -388,7 +410,11 @@ function ReplyForm({ invoiceId, onAdd }) {
 
   return (
     <form className="panel" onSubmit={submit}>
-      <h3>What happened?</h3>
+      <h3>What did they say?</h3>
+      <div className="reply-line">
+        <input value={text} onChange={(e) => setText(e.target.value)} maxLength="450" placeholder="Paste their reply, e.g. kal pakka bhej dunga" aria-label="Details" />
+        <button type="button" className="secondary" onClick={read} disabled={!text.trim() || hint === 'Reading…'}>Read it</button>
+      </div>
       <div className="fields">
         <select value={type} onChange={(e) => setType(e.target.value)} aria-label="Type">
           {['reply', 'promise', 'broken_promise', 'payment'].map((k) => (
@@ -397,9 +423,9 @@ function ReplyForm({ invoiceId, onAdd }) {
         </select>
         {paying && <input className="amount" type="number" min="1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Amount ₹" aria-label="Amount paid" />}
         {promising && <input type="date" min={today} value={due} onChange={(e) => setDue(e.target.value)} aria-label="Promised date" />}
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Can I pay in parts?" aria-label="Details" />
         <button className="primary" disabled={!ready}>Save</button>
       </div>
+      {hint && <small role="status">{hint}</small>}
     </form>
   )
 }

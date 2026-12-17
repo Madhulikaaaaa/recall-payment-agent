@@ -5,12 +5,34 @@ import { Pause, Play, Radio } from 'lucide-react'
 import { advise, formatDate } from './advice.js'
 import { post } from './api.js'
 import { ledger, switchLedger } from './store.js'
+import { YourShop, YourStyle } from './ShopLessons.jsx'
 import { adviceAt, chapters, checkpoints, ledgerAt } from './learn.js'
 
 const KINDS = { promise: 'Promised', broken_promise: 'Missed', payment: 'Paid', reply: 'Replied', message: 'You asked', feedback: 'Feedback' }
 const EASE = [0.16, 1, 0.3, 1]
 
-export default function Learn({ customers, backend, onCompare }) {
+const TOPICS = { customer: 'One customer', shop: 'Your shop', style: 'Your style' }
+const INTRO = {
+  shop: 'What gets this shop paid, worked out across every customer.',
+  style: 'How you change its drafts, so the next ones sound like you.',
+}
+
+export default function Learn({ customers, backend, edits, onRound, onCompare }) {
+  const [topic, setTopic] = useState('customer')
+  return (
+    <>
+      <div className="lane-tabs topics" role="group" aria-label="What it learns">
+        {Object.entries(TOPICS).map(([id, label]) => <button key={id} className={topic === id ? 'on' : ''} aria-pressed={topic === id} onClick={() => setTopic(id)}>{label}</button>)}
+      </div>
+      {topic === 'customer' && <OneCustomer customers={customers} backend={backend} onCompare={onCompare} />}
+      {topic !== 'customer' && <header className="title"><div><h2>{TOPICS[topic]}</h2><p className="muted">{INTRO[topic]}</p></div></header>}
+      {topic === 'shop' && <YourShop customers={customers} backend={backend} />}
+      {topic === 'style' && <YourStyle edits={edits} backend={backend} onRound={onRound} />}
+    </>
+  )
+}
+
+function OneCustomer({ customers, backend, onCompare }) {
   const known = customers.filter((c) => c.events.length >= 3).sort((a, b) => b.events.length - a.events.length)
   const [id, setId] = useState(known[0]?.id)
   const customer = known.find((c) => c.id === id)

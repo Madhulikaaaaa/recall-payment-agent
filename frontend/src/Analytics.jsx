@@ -3,14 +3,16 @@ import { Columns, Donut } from './Charts.jsx'
 import { promises } from './history.js'
 import { daysLate, isOverdue, owed, today } from './store.js'
 import { openInvoice, rupees } from './advice.js'
-import { recoveredAfterMessages, strategyLeaderboard, totals } from './analytics.js'
+import { acceptedCount, recoveredAfterMessages, totals } from './analytics.js'
+import { lessons } from './lessons.js'
 
-export default function Analytics({ customers, memories, onOpen }) {
+export default function Analytics({ customers, onOpen }) {
   const t = totals(customers)
   const recovered = recoveredAfterMessages(customers)
-  const board = strategyLeaderboard(customers).slice(0, 6)
+  const days = lessons(customers).filter((l) => l.worked).map((l) => l.days).sort((a, b) => a - b)
+  const usual = days[Math.floor(days.length / 2)]
+  const approved = acceptedCount(customers)
   const kept = customers.flatMap((c) => promises(c, today)).filter((p) => p.status === 'Paid').length
-  const topWorked = board[0]?.worked ?? 0
 
   const late = (c) => daysLate(openInvoice(c).due_date)
   const ageing = [
@@ -22,25 +24,10 @@ export default function Analytics({ customers, memories, onOpen }) {
   return (
     <>
       <Headline
-        title={memories != null ? 'Memories in Hindsight' : 'Interactions recorded'}
-        value={memories ?? t.interactions}
-        text={`${rupees(recovered)} was paid after a reminder or an offer. ${kept} of ${t.promises} promises were kept, and ${t.misses} were missed.`}
+        title="Came in after your messages"
+        value={rupees(recovered)}
+        text={`${days.length} messages led to payment${days.length ? `, usually within ${usual} ${usual === 1 ? 'day' : 'days'}` : ''}. ${kept} of ${t.promises} promises were kept.${approved ? ` You approved ${approved} ${approved === 1 ? 'message' : 'messages'} here.` : ''}`}
       />
-
-      <section className="panel">
-        <h3>Which approaches have led to payment</h3>
-        {board.length === 0 && <p className="muted">No messages with a tagged approach yet. Send a reminder to start the record.</p>}
-        {board.map((row) => (
-          <div className="task" key={row.strategy}>
-            <span className="who">
-              <strong>{row.strategy}</strong>
-              <small>tried {row.tried} {row.tried === 1 ? 'time' : 'times'}</small>
-            </span>
-            <span className="bar"><span style={{ width: `${topWorked ? (row.worked / topWorked) * 100 : 0}%` }} /></span>
-            <span className="money"><strong>{row.worked}</strong><small>led to payment</small></span>
-          </div>
-        ))}
-      </section>
 
       <section className="panel chart">
         <h3>Who owes the most</h3>
