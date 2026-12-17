@@ -1,5 +1,7 @@
 import { Activity, CheckCircle2, HandCoins, MessageSquare, XCircle } from 'lucide-react'
 import Mosaic from './Mosaic.jsx'
+import { promises } from './history.js'
+import { today } from './store.js'
 import { rupees } from './advice.js'
 import { acceptedCount, recoveredAfterMessages, strategyLeaderboard, totals } from './analytics.js'
 
@@ -8,6 +10,7 @@ export default function Analytics({ customers, memories }) {
   const accepted = acceptedCount(customers)
   const recovered = recoveredAfterMessages(customers)
   const board = strategyLeaderboard(customers)
+  const kept = customers.flatMap((c) => promises(c, today)).filter((p) => p.status === 'Paid').length
   const topWorked = board[0]?.worked ?? 0
 
   return (
@@ -32,7 +35,7 @@ export default function Analytics({ customers, memories }) {
           { tone: 'lime', icon: HandCoins, label: 'Recovered after a message', value: rupees(recovered), note: 'paid after a reminder or offer' },
           { tone: 'pink', icon: XCircle, label: 'Promises missed', value: t.misses, note: 'dates agreed, not paid' },
           { tone: 'violet', icon: MessageSquare, label: 'Sent by you', value: accepted, note: 'recommendations marked as sent' },
-          { tone: 'plain', icon: CheckCircle2, label: 'Promises kept', value: t.payments, note: `out of ${t.promises} made` },
+          { tone: 'plain', icon: CheckCircle2, label: 'Promises kept', value: kept, note: `out of ${t.promises} made` },
         ]}
       />
 
@@ -72,7 +75,7 @@ export default function Analytics({ customers, memories }) {
       </section>
 
       <section className="panel muted">
-        <Activity size={14} /> Figures are counted from the recorded events. Only sync the sample data to see them in Hindsight too.
+        <Activity size={14} /> Figures are counted from the recorded events. Press Sync to store them in Hindsight too.
       </section>
     </>
   )

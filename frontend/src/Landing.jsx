@@ -81,7 +81,7 @@ function Film() {
   // The thread is uncovered from left to right, a little ahead of the cards.
   const reveal = useTransform(eased, (p) => `inset(-50% ${Math.max(0, 96 - p * 112)}% -50% -400px)`)
 
-  const events = ramesh.events
+  const events = ramesh.events.slice(-11) // his last two bills
   const width = events.length * STEP
   const points = events.map((_, i) => [i * STEP + 150, HEIGHTS[i % HEIGHTS.length] + 18])
   const thread = points.reduce((d, [px, py], i) => {
@@ -119,7 +119,7 @@ function Film() {
           </ol>
           <div className="closing">
             <div className="owed"><strong>{rupees(owed(ramesh))}</strong><p>still waiting from {ramesh.business}</p></div>
-            <div className="misses"><strong>{missedCount(ramesh)}</strong><p>promises missed, so asking the same way again is not enough</p></div>
+            <div className="misses"><strong>{missedCount(ramesh)}</strong><p>promises missed since May, so asking the same way again is not enough</p></div>
             <Coin /><Eyes />
           </div>
         </motion.div>
@@ -154,6 +154,7 @@ function TryIt() {
             </button>
           ))}
         </div>
+        <a className="deeper" href="#desk/learn">Watch it learn, one interaction at a time <ArrowUpRight size={20} /></a>
       </div>
       <div className="stage">
         <motion.div className="say" animate={memory ? { rotate: 0, x: 0 } : { rotate: -4, x: -14 }} transition={SPRING} aria-live="polite">

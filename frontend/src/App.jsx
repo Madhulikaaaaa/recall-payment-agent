@@ -1,26 +1,16 @@
 import { useState } from 'react'
-import { BarChart3, Download, FlaskConical, LayoutDashboard, Plus, RefreshCw, RotateCcw, Search, Users } from 'lucide-react'
-import { motion } from 'motion/react'
-import { rupees } from './advice.js'
-import { exportCsv, isOverdue, missedCount, owed, useCustomers } from './store.js'
+import { isOverdue, ledger, missedCount, owed, useCustomers } from './store.js'
 import { post, useBackend } from './api.js'
+import Sidebar from './Sidebar.jsx'
 import Today from './Today.jsx'
+import Round from './Round.jsx'
+import Learn from './Learn.jsx'
 import Customers from './Customers.jsx'
 import Customer from './Customer.jsx'
 import AddCustomer from './AddCustomer.jsx'
 import Analytics from './Analytics.jsx'
 import MemoryTest from './MemoryTest.jsx'
-import { status } from './advice.js'
-import { today } from './store.js'
 import VoiceAgent from './VoiceAgent.jsx'
-
-const NAV = [
-  ['today', 'Today', LayoutDashboard],
-  ['list', 'Customers', Users],
-  ['add', 'Add customer', Plus],
-  ['analytics', 'Analytics', BarChart3],
-  ['memorytest', 'Memory test', FlaskConical],
-]
 
 const FILTERS = {
   All: () => true,
@@ -30,7 +20,9 @@ const FILTERS = {
 
 export default function App() {
   const { customers, addEvent, addCustomer, reset } = useCustomers()
-  const [view, setView] = useState('today') // 'today', 'list', 'add' or a customer id
+  // A page name or a customer id. #desk/learn opens a page directly.
+  const [view, setView] = useState(() => window.location.hash.split('/')[1] || (customers.length ? 'today' : 'add'))
+  const [round, setRound] = useState(null) // kept here so leaving the page does not lose the approvals
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('All')
   const [memory, setMemory] = useState(true)
@@ -64,6 +56,13 @@ export default function App() {
     setSynced((n) => n + 1)
   }
 
+  const startOver = () => {
+    if (!window.confirm(ledger === 'demo' ? 'Reset the demo ledger?' : 'Remove every customer from your ledger? This cannot be undone.')) return
+    reset()
+    setRound(null)
+    setView(ledger === 'demo' ? 'today' : 'add')
+  }
+
   const customer = customers.find((c) => c.id === view)
   const shown = customers
     .filter(FILTERS[filter])
@@ -72,65 +71,11 @@ export default function App() {
 
   return (
     <div className="app">
-      <aside>
-        <a className="brand" href="#" title="Back to the home page">
-          <span className="logo"><RotateCcw size={20} strokeWidth={2.4} /></span>
-          <div>
-            <h1>Recall</h1>
-            <span className="mono">Follow-up desk</span>
-          </div>
-        </a>
-        <span className="mono section">Workspace</span>
-        {NAV.map(([id, label, Icon]) => (
-          <button key={id} className={view === id ? 'nav active' : 'nav'} aria-current={view === id ? 'page' : undefined} onClick={() => setView(id)}>
-            {view === id && <motion.i layoutId="nav" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
-            <Icon size={17} /> <span>{label}</span>
-          </button>
-        ))}
-        <span className="mono section">Accounts</span>
-        <label className="search">
-          <Search size={15} />
-          <input type="search" placeholder="Search" aria-label="Search customers" value={query} onChange={(e) => setQuery(e.target.value)} />
-        </label>
-        <div className="chips">
-          {Object.keys(FILTERS).map((f) => (
-            <button key={f} className={filter === f ? 'on' : ''} aria-pressed={filter === f} onClick={() => setFilter(f)}>
-              {f}
-            </button>
-          ))}
-        </div>
-        <nav>
-          {shown.map((c) => {
-            const s = status(c, today)
-            return (
-              <button key={c.id} className={c.id === view ? 'row active' : 'row'} onClick={() => setView(c.id)}>
-                <span className={'avatar c' + (c.name.charCodeAt(0) % 5)}>{c.name[0]}</span>
-                <span className="who">
-                  <strong>{c.name}</strong>
-                  <small>{c.business}</small>
-                </span>
-                <span className="money">
-                  <strong>{rupees(owed(c))}</strong>
-                  <small className={'tag ' + s.tone}>{s.label}</small>
-                </span>
-              </button>
-            )
-          })}
-          {shown.length === 0 && <p className="muted pad">No customers match.</p>}
-        </nav>
-        <div className="tools">
-          <strong>Sample data</strong>
-          <small>All customers are made up.</small>
-          <small role="status">{notice || (backend.memory ? 'Hindsight connected' : 'Memory offline')}</small>
-          <div>
-            {backend.memory && <button onClick={sync}><RefreshCw size={13} /> Sync memory</button>}
-            <button onClick={() => exportCsv(customers)}><Download size={13} /> Export</button>
-            <button onClick={() => window.confirm('Reset to the sample data?') && (reset(), setView('today'))}>
-              <RotateCcw size={13} /> Reset
-            </button>
-          </div>
-        </div>
-      </aside>
+      <Sidebar
+        view={view} setView={setView} customers={customers} shown={shown}
+        query={query} setQuery={setQuery} filters={Object.keys(FILTERS)} filter={filter} setFilter={setFilter}
+        backend={backend} notice={notice} onSync={sync} onReset={startOver}
+      />
 
       <main className="content" key={view}>
         <div className="sweep" aria-hidden="true"><i /><i /><i /></div>
@@ -138,7 +83,11 @@ export default function App() {
         {view === 'list' ? (
           <Customers customers={customers} onOpen={setView} />
         ) : view === 'add' ? (
-          <AddCustomer onAdd={(values) => setView(addCustomer(values))} onCancel={() => setView('today')} />
+          <AddCustomer onAdd={addCustomer} onOpen={setView} onCancel={() => setView('today')} />
+        ) : view === 'round' ? (
+          <Round customers={customers} backend={backend} round={round} setRound={setRound} onRecord={record} onOpen={setView} />
+        ) : view === 'learn' ? (
+          <Learn customers={customers} backend={backend} />
         ) : view === 'analytics' ? (
           <Analytics customers={customers} memories={savedToMemory} />
         ) : view === 'memorytest' ? (
@@ -146,7 +95,7 @@ export default function App() {
         ) : customer ? (
           <Customer key={customer.id} customer={customer} customers={customers} memory={memory} setMemory={setMemory} onAdd={(e) => record(customer.id, e)} backend={backend} synced={synced} />
         ) : (
-          <Today customers={customers} onOpen={setView} />
+          <Today customers={customers} onOpen={setView} onRound={() => setView('round')} />
         )}
         <footer>{backend.ai ? 'AI suggestions can be wrong. Read before you send.' : 'Offline preview: suggestions come from fixed rules, not AI.'}</footer>
       </main>

@@ -8,8 +8,8 @@ const by = (id) => data.customers.find((c) => c.id === id)
 
 const t = totals(data.customers)
 assert.ok(t.interactions > 0, 'interactions counted')
-assert.equal(t.payments, 10, '10 payment events across the sample customers')
-assert.equal(t.misses, 4, '4 missed promises total')
+assert.equal(t.payments, 26, '26 payment events across the sample customers')
+assert.equal(t.misses, 10, '10 missed promises total')
 
 // Leaderboard: at least one strategy counted as having worked.
 const board = strategyLeaderboard(data.customers)

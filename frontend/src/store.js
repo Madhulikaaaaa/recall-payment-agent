@@ -2,25 +2,48 @@ import { useEffect, useState } from 'react'
 import data from '../../backend/data/sample_data.json'
 import { balance, openInvoice } from './advice.js'
 
-export const today = data.today
-const KEY = 'recall-customers-v3'
+// Two ledgers: the demo shop, frozen on the day its story ends, and the owner's own, on today's date.
+const read = (key) => {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+const write = (key, value) => {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    /* storage unavailable: keep changes in memory only */
+  }
+}
 
-// Changes are kept in this browser until the backend exists.
+export const ledger = read('recall-ledger') === 'mine' ? 'mine' : 'demo'
+export const shop = ledger === 'mine' ? { name: 'My shop' } : data.shop
+export const today = ledger === 'mine' ? new Date().toLocaleDateString('en-CA') : data.today
+const KEY = ledger === 'mine' ? 'recall-customers-mine' : 'recall-customers-v4'
+const START = ledger === 'mine' ? [] : data.customers
+
+// Everything reads the ledger once at start-up, so switching reloads the page.
+export function switchLedger(next) {
+  if (next === ledger) return
+  write('recall-ledger', next)
+  window.location.hash = '#desk'
+  window.location.reload()
+}
+
+const shortId = () => crypto.randomUUID().slice(0, 8)
+
+// Changes are kept in this browser; only the history goes to Hindsight.
 export function useCustomers() {
   const [customers, setCustomers] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem(KEY)) ?? data.customers
+      return JSON.parse(read(KEY)) ?? START
     } catch {
-      return data.customers
+      return START
     }
   })
-  useEffect(() => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(customers))
-    } catch {
-      /* storage unavailable: keep changes in memory only */
-    }
-  }, [customers])
+  useEffect(() => write(KEY, JSON.stringify(customers)), [customers])
 
   // A payment also reduces what is still owed on that bill.
   const addEvent = (id, event) =>
@@ -38,15 +61,15 @@ export function useCustomers() {
       ),
     )
 
-  const addCustomer = ({ name, business, amount, dueDate }) => {
-    const id = 'c' + Date.now()
+  const addCustomer = ({ name, business, phone, amount, dueDate }) => {
+    const id = 'c' + shortId()
     const issued = dueDate < today ? dueDate : today
-    const invoice = { id: 'INV-' + String(Date.now()).slice(-4), amount, due_date: dueDate, issued_date: issued, terms_days: daysLate(dueDate) * -1 + daysLate(issued), paid: 0, status: 'unpaid' }
-    setCustomers((list) => [...list, { id, name, business, invoices: [invoice], events: [] }])
+    const invoice = { id: 'INV-' + shortId().slice(0, 5).toUpperCase(), amount, due_date: dueDate, issued_date: issued, terms_days: daysLate(dueDate) * -1 + daysLate(issued), paid: 0, status: 'unpaid' }
+    setCustomers((list) => [...list, { id, name, business, ...(phone && { phone }), invoices: [invoice], events: [] }])
     return id
   }
 
-  const reset = () => setCustomers(data.customers)
+  const reset = () => setCustomers(START)
 
   return { customers, addEvent, addCustomer, reset }
 }

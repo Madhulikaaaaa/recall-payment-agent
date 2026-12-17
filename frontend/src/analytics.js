@@ -1,6 +1,5 @@
 // Everything on the analytics page is worked out from the events you can see, not invented.
 // A "win" means a payment followed the message before any other message or broken promise on that bill.
-import { balance } from './advice.js'
 
 const laterOn = (events, event) =>
   events.slice(events.indexOf(event) + 1).filter((e) => e.invoice_id === event.invoice_id)
@@ -50,7 +49,7 @@ export function strategyLeaderboard(customers) {
 // Recommendations the owner marked as sent (message events with a strategy and "Sent:" prefix).
 export function acceptedCount(customers) {
   return customers.flatMap((c) => c.events)
-    .filter((e) => e.type === 'message' && e.strategy && /^Sent: /.test(e.text)).length
+    .filter((e) => e.type === 'message' && e.strategy && /^(Sent|Called): /.test(e.text)).length
 }
 
 // Amount recovered where a payment came in after one of our messages, with no later message or broken promise in between.

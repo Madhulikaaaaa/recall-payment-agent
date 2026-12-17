@@ -1,5 +1,6 @@
-// Rule-based preview of the suggestion engine.
-// It will be replaced by the backend (Hindsight + Groq).
+// Rule-based suggestions, used when the backend (Hindsight + Groq) is not running.
+// They read the same events, so the app still shows what memory changes.
+import { worksFor } from './analytics.js'
 
 export const rupees = (n) => '₹' + n.toLocaleString('en-IN')
 
@@ -19,11 +20,34 @@ export function status(customer, today) {
   return { label: 'Not due yet', tone: 'calm' }
 }
 
+// A dispute stops mattering once the customer promises or pays on that bill again.
+export function openDispute(customer, invoice) {
+  const events = customer.events.filter((e) => e.invoice_id === invoice.id)
+  const at = events.findLastIndex((e) => e.type === 'reply' && /disput/i.test(e.text))
+  if (at < 0) return null
+  return events.slice(at + 1).some((e) => e.type === 'promise' || e.type === 'payment') ? null : events[at]
+}
+
+// What to say again once an approach has led to a payment.
+const REPEAT = {
+  'Instalment plan': (name, due, half) => ['Open with two instalments', `Hi ${name}, to keep it easy, could you pay ${half} now and the rest of the ${due} in 15 days?`],
+  'Phone call': (name, due) => ['Call instead of texting', `Call script: "Hi ${name}, I'm calling about the ${due}. Which day can you send it?"`],
+  'Evening call': (name, due) => ['Call after 7 PM', `Call script: "Hi ${name}, hope the shop went well today. Can we settle the ${due} this week?"`],
+  'UPI link': (name, due) => ['Send a UPI link', `Hi ${name}, ${due} is due on this bill. Here is a UPI link to make it quick.`],
+  'GST invoice copy': (name, due) => ['Attach the GST invoice copy', `Hi ${name}, sharing the GST invoice copy for your accountant. Could the ${due} be released this week?`],
+  'Saturday reminder': (name, due) => ['Ask on Saturday evening', `Hi ${name}, hope the bazaar went well. Could you send the ${due} tonight?`],
+  'Afternoon message': (name, due) => ['Message after noon', `Hi ${name}, a gentle reminder about ${due}. Whenever convenient this week is fine.`],
+  // The owner decides on discounts, so the message never offers one.
+  'Early-payment discount': (name, due) => ['Ask for payment in three days', `Hi ${name}, could you clear the ${due} within the next three days?`],
+  'Friendly reminder': (name, due) => ['Keep it short and friendly', `Hi ${name}, a small reminder about the ${due}. Thank you!`],
+}
+
 export function advise(customer, today, useMemory) {
   const invoice = openInvoice(customer)
   if (!invoice) return null
   const due = rupees(balance(invoice))
-  const name = customer.name
+  const half = rupees(Math.ceil(balance(invoice) / 2))
+  const name = customer.name.split(' ')[0]
   const notDue = invoice.due_date >= today
   const generic = {
     title: notDue ? 'Send a standard heads-up' : 'Send a standard reminder',
@@ -36,31 +60,31 @@ export function advise(customer, today, useMemory) {
   if (!useMemory) return generic
 
   const events = customer.events
-  const current = events.filter((e) => e.invoice_id === invoice.id)
-  const broken = current.filter((e) => e.type === 'broken_promise')
-  const find = (pattern) => events.filter((e) => pattern.test(e.text))
+  if (events.length === 0) return { ...generic, reason: 'No history yet for this customer.' }
+  const broken = events.filter((e) => e.invoice_id === invoice.id && e.type === 'broken_promise')
+  const worked = worksFor(customer).find((row) => row.worked > 0)
+  const proof = worked ? events.filter((e) => e.strategy === worked.strategy) : []
 
-  const dispute = find(/disput/i)
-  if (dispute.length)
+  const dispute = openDispute(customer, invoice)
+  if (dispute)
     return {
       title: 'Settle the dispute before asking again',
       message: `Hi ${name}, you raised a question about the quantity on this bill. Can we go through the delivery note together this week and close it?`,
       reason: 'A reminder will not work while the bill is disputed.',
-      evidence: dispute,
+      evidence: [dispute],
     }
 
-  const parts = find(/instalment|in parts|three parts/i)
-  if (parts.length && (broken.length || current.some((e) => /parts/i.test(e.text)))) {
-    const half = rupees(Math.ceil(balance(invoice) / 2))
+  const parts = events.filter((e) => e.type !== 'payment' && /instalment|in parts/i.test(e.text))
+  if (parts.length && broken.length)
     return {
+      strategy: 'Instalment plan',
       title: 'Offer two instalments',
       message: `Hi ${name}, to make this easier, could you pay ${half} now and the rest in 15 days?`,
-      reason: broken.length
-        ? `${broken.length} promised dates were missed on this bill. Paying in parts has worked before.`
-        : 'This customer prefers paying in parts.',
-      evidence: [...broken, ...parts],
+      reason: worked?.strategy === 'Instalment plan'
+        ? `${broken.length} promised ${broken.length === 1 ? 'date was' : 'dates were'} missed on this bill. Paying in parts has worked before.`
+        : 'A promised date was missed, and this customer asked to pay in parts.',
+      evidence: [...broken, ...parts].sort((a, b) => a.date.localeCompare(b.date)),
     }
-  }
 
   if (broken.length)
     return {
@@ -70,37 +94,33 @@ export function advise(customer, today, useMemory) {
       evidence: broken,
     }
 
-  const phone = find(/phone/i)
-  if (phone.length)
+  const payday = events.filter((e) => /on the 10th/i.test(e.text))
+  if (payday.length)
     return {
-      title: 'Call instead of texting',
-      message: `Call script: "Hi ${name}, I'm calling about the ${due}. Which day can you send it?"`,
-      reason: 'Text reminders went unanswered, and a phone call led to payment.',
-      evidence: phone,
+      title: 'Time it around their cash flow',
+      message: `Hi ${name}, a gentle reminder about ${due}. Could you confirm the transfer date?`,
+      reason: 'Their own clients pay on the 10th, so money arrives just after that.',
+      evidence: payday,
     }
 
-  const habit = find(/on the 10th|UPI link|discount|afternoon/i)
-  if (habit.length) {
-    const text = habit.map((e) => e.text).join(' ')
-    const [title, extra] = /UPI/.test(text)
-      ? ['Send a UPI link with the reminder', 'Here is a UPI link to make it quick.']
-      : /discount/.test(text)
-        ? ['Offer a small early-payment discount', 'Pay within three days and take 2% off.']
-        : /10th/.test(text)
-          ? ['Time it around their cash flow', 'Could you confirm the transfer date?']
-          : ['Send a polite message after noon', 'Whenever convenient this week is fine.']
+  if (worked) {
+    // An approach the owner named themselves has no script here, so repeat it with a plain message.
+    const script = REPEAT[worked.strategy] ?? REPEAT['Friendly reminder']
+    const [title, message] = script(name, due, half)
+    const offer = worked.strategy === 'Early-payment discount' ? ' It is your call whether to offer it again.' : ''
     return {
-      title,
-      message: `Hi ${name}, a gentle reminder about ${due}. ${extra}`,
-      reason: 'Based on what got this customer to pay before.',
-      evidence: habit,
+      title: REPEAT[worked.strategy] ? title : worked.strategy,
+      strategy: worked.strategy,
+      message,
+      reason: `“${worked.strategy}” led to payment ${worked.worked} of ${worked.tried} ${worked.tried === 1 ? 'time' : 'times'}.${offer}`,
+      evidence: proof,
     }
   }
 
   return {
     ...generic,
     title: 'Keep it short and friendly',
-    reason: events.length ? 'No missed promises so far.' : 'No history yet for this customer.',
+    reason: events.some((e) => e.type === 'broken_promise') ? 'No approach has worked yet.' : 'No missed promises so far.',
     evidence: events.slice(-2),
   }
 }

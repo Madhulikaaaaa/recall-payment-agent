@@ -4,13 +4,13 @@ import { Columns, Donut } from './Charts.jsx'
 import { advise, formatDate, openInvoice, rupees } from './advice.js'
 import { collectedInMonth, promises } from './history.js'
 import { alerts } from './promises.js'
-import { daysLate, isOverdue, missedCount, owed, today } from './store.js'
+import { planRound } from './round.js'
+import { daysLate, isOverdue, ledger, missedCount, owed, shop, today } from './store.js'
 
 const sum = (list) => list.reduce((s, c) => s + owed(c), 0)
 
-export default function Today({ customers, onOpen }) {
-  // Missed promises first, then the largest overdue amounts.
-  const queue = customers.filter(isOverdue).sort((a, b) => missedCount(b) - missedCount(a) || owed(b) - owed(a))
+export default function Today({ customers, onOpen, onRound }) {
+  const queue = customers.filter(isOverdue)
   const late = (c) => daysLate(openInvoice(c).due_date)
   const ageing = [
     ['1–15 days', 1, 15],
@@ -20,6 +20,9 @@ export default function Today({ customers, onOpen }) {
   const events = customers.flatMap((c) => c.events)
   const count = (type) => events.filter((e) => e.type === type).length
 
+  const plan = planRound(customers, today)
+  const doing = (action) => plan.filter((p) => p.decision.action === action).length
+  const contact = plan.filter((p) => p.decision.action !== 'wait')
   const proactive = alerts(customers, today)
 
   const upcoming = customers
@@ -31,12 +34,12 @@ export default function Today({ customers, onOpen }) {
     <>
       <header className="title">
         <div>
-          <span className="mono">Workspace</span>
+          <span className="mono">{[shop.name, shop.place].filter(Boolean).join(', ')}</span>
           <h2>Today</h2>
         </div>
         <div className="pills">
           <span className="pill">{customers.length} customers</span>
-          <span className="pill violet">Sample data</span>
+          <span className="pill violet">{ledger === 'demo' ? 'Demo ledger' : formatDate(today)}</span>
         </div>
       </header>
 
@@ -48,10 +51,20 @@ export default function Today({ customers, onOpen }) {
         tiles={[
           { tone: 'lime', icon: Clock, label: 'Overdue', value: rupees(sum(queue)), note: 'past the due date' },
           { tone: 'pink', icon: XCircle, label: 'Missed promises', value: count('broken_promise'), note: 'dates agreed, not paid' },
-          { tone: 'violet', icon: Users, label: 'To contact', value: queue.length, note: 'customers today' },
+          { tone: 'violet', icon: Users, label: 'To contact', value: contact.length, note: 'customers today' },
           { tone: 'plain', icon: HandCoins, label: 'Collected', value: rupees(collectedInMonth(customers, today)), note: 'received this month' },
         ]}
       />
+
+      {plan.length > 0 && (
+        <button className="round-call" onClick={onRound}>
+          <span>
+            <strong>Recall has a plan for today</strong>
+            <small>{doing('send')} to message, {doing('call')} to call, {doing('visit')} to visit, {doing('wait')} to leave alone</small>
+          </span>
+          <ArrowRight size={34} />
+        </button>
+      )}
 
       {proactive.length > 0 && (
         <section className="panel proactive-alerts">
@@ -103,16 +116,16 @@ export default function Today({ customers, onOpen }) {
       <div className="split">
         <section className="panel">
           <h3>Who to contact first</h3>
-          {queue.length === 0 && <p className="muted">Nothing is overdue.</p>}
-          {queue.map((c) => (
+          {contact.length === 0 && <p className="muted">Nobody needs chasing today.</p>}
+          {contact.map(({ customer: c, decision }) => (
             <button className="task" key={c.id} onClick={() => onOpen(c.id)}>
               <span className="who">
                 <strong>{c.business}</strong>
-                <small>{advise(c, today, true).title}</small>
+                <small>{decision.action === 'visit' ? 'Go in person' : advise(c, today, true).title}</small>
               </span>
               <span className="money">
                 <strong>{rupees(owed(c))}</strong>
-                <small>{late(c)} {late(c) === 1 ? 'day' : 'days'} late</small>
+                <small>{late(c) > 0 ? `${late(c)} ${late(c) === 1 ? 'day' : 'days'} late` : `Due ${formatDate(openInvoice(c).due_date)}`}</small>
               </span>
               <ArrowRight size={16} />
             </button>

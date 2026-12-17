@@ -10,6 +10,8 @@ import { Shutters } from './Shapes.jsx'
 import './styles.css'
 import './shapes.css'
 import './desk.css'
+import './sidebar.css'
+import './agent.css'
 
 function Root() {
   const [hash, setHash] = useState(window.location.hash)
@@ -18,7 +20,7 @@ function Root() {
     window.addEventListener('hashchange', update)
     return () => window.removeEventListener('hashchange', update)
   }, [])
-  const desk = hash === '#desk'
+  const desk = hash.startsWith('#desk')
   return (
     <MotionConfig reducedMotion="user">
       <Shutters key={String(desk)} />
