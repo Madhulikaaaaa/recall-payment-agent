@@ -132,7 +132,7 @@ export default function App() {
         </div>
       </aside>
 
-      <div className="content">
+      <main className="content" key={view}>
         <VoiceAgent customers={customers} onRecord={record} onNavigate={setView} />
         {view === 'list' ? (
           <Customers customers={customers} onOpen={setView} />
@@ -148,7 +148,7 @@ export default function App() {
           <Today customers={customers} onOpen={setView} />
         )}
         <footer>{backend.ai ? 'AI suggestions can be wrong. Read before you send.' : 'Offline preview: suggestions come from fixed rules, not AI.'}</footer>
-      </div>
+      </main>
     </div>
   )
 }
