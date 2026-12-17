@@ -21,7 +21,7 @@ async function draft(customer, live) {
   if (live) {
     try {
       const advice = await post('advice', { customer, today, use_memory: true }, 120000)
-      return { ...advice, source: 'Hindsight + Groq' }
+      return { ...advice, source: advice.source === 'reflect' ? 'Hindsight' : 'Hindsight + Groq' }
     } catch {
       /* fall through to the rules */
     }
@@ -36,13 +36,23 @@ export default function Round({ customers, backend, round, setRound, onRecord, o
   useEffect(() => () => { running.current = false }, [])
 
   const start = async () => {
-    const plan = planRound(customers, today)
     running.current = true
+    // Two drafts are written at a time: faster than one by one, without tripping Groq's per-minute limit.
+    const writers = [Promise.resolve(), Promise.resolve()]
+    let next = 0
+    const write = (customer) => {
+      const turn = next++ % writers.length
+      writers[turn] = writers[turn].then(() => (running.current ? draft(customer, backend.memory) : null))
+      return writers[turn]
+    }
+    const plan = planRound(customers, today).map((item) => ({
+      ...item,
+      writing: ['send', 'call'].includes(item.decision.action) ? write(item.customer) : null,
+    }))
     const items = []
-    for (const item of plan) {
+    for (const { writing, ...item } of plan) {
       setCurrent(item.customer)
-      const writes = item.decision.action === 'send' || item.decision.action === 'call'
-      const [advice] = await Promise.all([writes ? draft(item.customer, backend.memory) : null, pause(still ? 0 : PACE)])
+      const [advice] = await Promise.all([writing, pause(still ? 0 : PACE)])
       if (!running.current) return
       items.push({ ...item, advice })
       setRound({ items: [...items], total: plan.length })

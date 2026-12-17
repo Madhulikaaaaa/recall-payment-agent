@@ -69,7 +69,9 @@ Website, in a second terminal:
     npm install
     npm run dev
 
-Open the address it prints, open the desk, and press **Sync memory** once.
+Open the address it prints, open the desk, and press **Sync** once (about two minutes for the demo ledger).
+If the demo data changes, set a new `HINDSIGHT_BANK` name in `.env` before syncing, so old memories do not mix in.
+On Groq's free tier a live round takes about a minute, and so does *Run live*.
 
 Tests (no keys needed): `pip install httpx`, then `python test_app.py` in `backend`, and
 `npm test` in `frontend`.

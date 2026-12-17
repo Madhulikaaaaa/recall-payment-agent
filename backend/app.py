@@ -1,4 +1,5 @@
 """Recall API. Run from this folder: uvicorn app:app --reload"""
+import asyncio
 import logging
 import os
 from contextlib import asynccontextmanager
@@ -135,9 +136,9 @@ async def sync(body: SyncIn, request: Request):
     memory = part(request, "memory")
     saved = 0
     for customer in body.customers:
-        for event in customer.events:
-            await call(memory.retain(customer, event))
-            saved += 1
+        # Every memory carries its own date, so one customer's events can be saved together.
+        await asyncio.gather(*(call(memory.retain(customer, event)) for event in customer.events))
+        saved += len(customer.events)
     return {"saved": saved}
 
 

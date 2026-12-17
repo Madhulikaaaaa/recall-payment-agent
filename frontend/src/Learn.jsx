@@ -1,9 +1,10 @@
 // Watch it learn: scrub through one customer's history and see the suggestion change.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Pause, Play, Radio } from 'lucide-react'
 import { advise, formatDate } from './advice.js'
 import { post } from './api.js'
+import { ledger, switchLedger } from './store.js'
 import { adviceAt, chapters, checkpoints, ledgerAt } from './learn.js'
 
 const KINDS = { promise: 'Promised', broken_promise: 'Missed', payment: 'Paid', reply: 'Replied', message: 'You asked', feedback: 'Feedback' }
@@ -20,6 +21,7 @@ export default function Learn({ customers, backend }) {
         <section className="panel">
           <h3>Not enough history yet</h3>
           <p className="muted">Record at least three interactions with one customer, then come back to replay them.</p>
+          {ledger === 'mine' && <button className="secondary" onClick={() => switchLedger('demo')}>See it on the demo ledger</button>}
         </section>
       </>
     )
@@ -128,6 +130,8 @@ function LiveRun({ customer, backend }) {
   const [steps, setSteps] = useState([])
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
+  const here = useRef(true) // leaving the page stops the run
+  useEffect(() => { here.current = true; return () => { here.current = false } }, [])
 
   const run = async () => {
     setBusy(true)
@@ -144,13 +148,14 @@ function LiveRun({ customer, backend }) {
         setSteps([{ ...first, count: 0 }])
       }
       for (const count of checkpoints(customer)) {
-        while (saved < count) {
-          setStatus(`Saving interaction ${saved + 1} to Hindsight…`)
-          await post('events', { customer: as(saved), event: customer.events[saved] }, 120000)
-          saved += 1
-        }
+        // Each memory carries its own date, so the ones between two questions can be saved together.
+        setStatus(saved + 1 === count ? `Saving interaction ${count} to Hindsight…` : `Saving interactions ${saved + 1} to ${count} to Hindsight…`)
+        await Promise.all(customer.events.slice(saved, count).map((event, i) => post('events', { customer: as(saved + i), event }, 120000)))
+        saved = count
+        if (!here.current) return
         setStatus(`Thinking with ${count} ${count === 1 ? 'memory' : 'memories'}…`)
         const advice = await post('advice', { customer: as(count), today: ledgerAt(customer, count).today, use_memory: true }, 120000)
+        if (!here.current) return
         setSteps((list) => [...list, { ...advice, count }])
       }
       setStatus('Done. Nothing here was scripted: these answers were written during this run.')
