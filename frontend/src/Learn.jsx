@@ -10,7 +10,7 @@ import { adviceAt, chapters, checkpoints, ledgerAt } from './learn.js'
 const KINDS = { promise: 'Promised', broken_promise: 'Missed', payment: 'Paid', reply: 'Replied', message: 'You asked', feedback: 'Feedback' }
 const EASE = [0.16, 1, 0.3, 1]
 
-export default function Learn({ customers, backend }) {
+export default function Learn({ customers, backend, onCompare }) {
   const known = customers.filter((c) => c.events.length >= 3).sort((a, b) => b.events.length - a.events.length)
   const [id, setId] = useState(known[0]?.id)
   const customer = known.find((c) => c.id === id)
@@ -37,6 +37,7 @@ export default function Learn({ customers, backend }) {
         </select>
       </header>
       <Replay key={id} customer={customer} />
+      <button className="deeper" onClick={onCompare}>Compare memory off and memory on</button>
       {backend.memory && <LiveRun key={'live-' + id} customer={customer} backend={backend} />}
     </>
   )
@@ -79,8 +80,7 @@ function Replay({ customer }) {
           const on = count >= run.from && count <= run.to
           return (
             <li key={run.from} style={{ flexGrow: run.to - run.from + 1.4 }}>
-              <button className={on ? 'on' : count > run.to ? 'past' : ''} aria-current={on ? 'step' : undefined} onClick={() => seek(run.from)}>
-                <small>{run.from === run.to ? run.from : `${run.from} to ${run.to}`}</small>{run.title}
+              <button className={on ? 'on' : count > run.to ? 'past' : ''} aria-current={on ? 'step' : undefined} aria-label={`From interaction ${run.from}: ${run.title}`} title={run.title} onClick={() => seek(run.from)}>
               </button>
             </li>
           )
@@ -93,7 +93,7 @@ function Replay({ customer }) {
           {count === 0 && <p>Nothing yet. This is a customer it has never met.</p>}
           <ul>
             <AnimatePresence initial={false}>
-              {past.customer.events.slice(-5).reverse().map((e, i) => (
+              {past.customer.events.slice(-3).reverse().map((e, i) => (
                 <motion.li key={count - i} className={e.type} layout={!still} initial={{ y: -70, rotate: -5, opacity: 0 }} animate={{ y: 0, rotate: 0, opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.45, ease: EASE }}>
                   <span><b>{KINDS[e.type]}</b><time>{formatDate(e.date)}</time></span>
                   <p>{e.text}</p>
@@ -101,7 +101,7 @@ function Replay({ customer }) {
               ))}
             </AnimatePresence>
           </ul>
-          {count > 5 && <p>and {count - 5} earlier</p>}
+          {count > 3 && <p>and {count - 3} earlier</p>}
         </section>
 
         <div className="says">

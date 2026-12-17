@@ -7,12 +7,7 @@ export default function ConflictBanner({ customer }) {
   const conflicts = detectConflicts(customer, today)
   const [dismissed, setDismissed] = useState(new Set())
 
-  if (conflicts.length === 0) return (
-    <section className="panel conflict-clean">
-      <CheckCircle size={16} />
-      <span>Memory integrity check: <strong>no conflicts found</strong></span>
-    </section>
-  )
+  if (conflicts.length === 0) return null
 
   const visible = conflicts.filter((_, i) => !dismissed.has(i))
   const warnings = conflicts.filter((c) => c.severity === 'warning').length

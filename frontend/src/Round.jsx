@@ -1,18 +1,17 @@
 // The daily round: Recall goes through every open bill, decides, drafts, and waits for the owner's yes.
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
-import { ArrowRight, Check, Footprints, Hourglass, Phone, Play, Send } from 'lucide-react'
+import { Check, Play } from 'lucide-react'
 import { advise, formatDate, openInvoice, rupees } from './advice.js'
 import { post } from './api.js'
 import { owedLabel, planRound } from './round.js'
 import { isOverdue, today } from './store.js'
-import { Eyes, Loop } from './Shapes.jsx'
 
 const ACTIONS = {
-  send: { label: 'Message', icon: Send },
-  call: { label: 'Call', icon: Phone },
-  visit: { label: 'Go in person', icon: Footprints },
-  wait: { label: 'Leave alone', icon: Hourglass },
+  send: { label: 'Message' },
+  call: { label: 'Call' },
+  visit: { label: 'Go in person' },
+  wait: { label: 'Leave alone' },
 }
 const PACE = 420 // ms on each customer when no server is doing the thinking
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -32,6 +31,7 @@ async function draft(customer, live) {
 export default function Round({ customers, backend, round, setRound, onRecord, onOpen }) {
   const still = useReducedMotion()
   const [current, setCurrent] = useState(null)
+  const [lane, setLane] = useState('send')
   const running = useRef(false)
   useEffect(() => () => { running.current = false }, [])
 
@@ -83,7 +83,7 @@ export default function Round({ customers, backend, round, setRound, onRecord, o
         </div>
       </header>
 
-      <section className={'round-stage' + (current ? ' busy' : '')}>
+      <section className="round-stage">
         <div className="round-copy" aria-live="polite">
           {current ? (
             <motion.div key={current.id} initial={{ x: 80, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.25 }}>
@@ -94,10 +94,7 @@ export default function Round({ customers, backend, round, setRound, onRecord, o
           ) : finished ? (
             <div>
               <strong>{overdue} reminders became {of('send').length} messages</strong>
-              <p>
-                A reminder app would send all {overdue} overdue customers the same text. Out of {items.length} open bills, Recall writes to {of('send').length}, asks you to call {of('call').length},
-                visit {of('visit').length}, and leaves {of('wait').length} alone for now.
-              </p>
+              <p>A reminder app would text all {overdue} overdue customers the same line.</p>
               <button className="secondary" onClick={start}>Run it again</button>
             </div>
           ) : (
@@ -107,23 +104,23 @@ export default function Round({ customers, backend, round, setRound, onRecord, o
             </div>
           )}
         </div>
-        <Eyes /><Loop />
-        {round && (
-          <ol className="track-cells" aria-label={`${items.length} of ${round.total} decided`}>
-            {Array.from({ length: round.total }, (_, i) => <li key={i} className={items[i]?.decision.action ?? ''} />)}
-          </ol>
-        )}
+        {current && <div className="track" role="progressbar" aria-label="Bills decided" aria-valuemin={0} aria-valuemax={round?.total ?? 0} aria-valuenow={items.length}><i style={{ width: `${round ? (items.length / round.total) * 100 : 0}%` }} /></div>}
       </section>
 
-      {round && (
-        <div className="lanes">
-          {Object.entries(ACTIONS).map(([action, { label, icon: Icon }]) => (
-            <section className={'lane ' + action} key={action}>
-              <h3><Icon size={20} /> {label} <b>{of(action).length}</b></h3>
-              {of(action).map((item) => <Card key={item.customer.id} item={item} onApprove={() => approve(item)} onOpen={() => onOpen(item.customer.id)} />)}
-            </section>
-          ))}
-        </div>
+      {finished && (
+        <>
+          <div className="lane-tabs" role="tablist" aria-label="What to do">
+            {Object.entries(ACTIONS).map(([action, { label }]) => (
+              <button key={action} role="tab" aria-selected={lane === action} className={`${action}${lane === action ? ' on' : ''}`} onClick={() => setLane(action)}>
+                <b>{of(action).length}</b>{label}
+              </button>
+            ))}
+          </div>
+          <div className="lane" key={lane} role="tabpanel">
+            {of(lane).length === 0 && <p className="muted">Nobody here today.</p>}
+            {of(lane).map((item) => <Card key={item.customer.id} item={item} onApprove={() => approve(item)} onOpen={() => onOpen(item.customer.id)} />)}
+          </div>
+        </>
       )}
     </>
   )
@@ -136,16 +133,15 @@ function Card({ item, onApprove, onOpen }) {
   return (
     <motion.article className={done ? 'done' : ''} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}>
       <button className="lane-name" onClick={onOpen}>
-        <span><strong>{customer.name}</strong><small>{customer.business}</small></span>
-        <b>{owedOrPaid(customer)}</b><ArrowRight size={15} />
+        <strong>{customer.name}</strong>
+        <small>{owedOrPaid(customer)}</small>
       </button>
-      {advice && <h4>{advice.title}</h4>}
-      {advice && <blockquote>{advice.message}</blockquote>}
-      <p>{advice?.reason ?? decision.reason}</p>
-      {decision.because && (
-        <p className="because"><time>{formatDate(decision.because.date)}</time>{decision.because.text}</p>
-      )}
-      {decision.until && <p className="until">Next look: {formatDate(decision.until)}</p>}
+      <div>
+        <h3>{advice?.title ?? decision.reason}</h3>
+        {advice && <blockquote>{advice.message}</blockquote>}
+        {advice && <p>{advice.reason}</p>}
+        {decision.because && !advice && <p>{formatDate(decision.because.date)}: {decision.because.text}</p>}
+        {decision.until && <p className="until">Next look: {formatDate(decision.until)}</p>}
       {advice && (done ? (
         <p className="approved"><Check size={16} /> {decision.action === 'call' ? 'Call recorded' : 'Recorded as sent'}. Recall will learn from what happens next.</p>
       ) : decision.action === 'call' ? (
@@ -159,6 +155,7 @@ function Card({ item, onApprove, onOpen }) {
           <small>{advice.source}</small>
         </div>
       ))}
+      </div>
     </motion.article>
   )
 }

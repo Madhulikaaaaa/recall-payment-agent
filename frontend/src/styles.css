@@ -23,12 +23,7 @@ h3 { font-size: 19px; font-weight: 700; margin-bottom: 14px; }
 small, .muted { color: var(--muted); }
 .mono { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 
-.app { display: grid; grid-template-columns: 320px minmax(0, 1fr); min-height: 100vh; }
-.search { display: flex; align-items: center; gap: 8px; padding: 0 11px; border-radius: 11px; background: rgba(255, 255, 255, 0.07); color: #8d8e95; }
-.search input { width: 100%; background: none; border: 0; padding: 8px 0; color: #fff; }
-.chips { display: flex; gap: 6px; padding: 4px 0; }
-.chips button { font-size: 12px; padding: 3px 11px; border-radius: 99px; border: 1px solid var(--edge-dark); color: #b9bac0; }
-.chips button.on { background: #fff; border-color: #fff; color: var(--night); font-weight: 600; }
+.app { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100vh; }
 nav { flex: 1; min-height: 0; overflow: auto; }
 .pad { padding: 10px; }
 .task { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; }
@@ -128,7 +123,6 @@ footer { font-size: 12px; color: var(--muted); }
 .columns em { font-style: normal; font-size: 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 
 .smart textarea { color: var(--ink); }
-.search input, .smart .secondary { background: transparent; }
 .pills { display: flex; flex-wrap: wrap; gap: 8px; }
 .pill { border-radius: 99px; padding: 5px 12px; font-size: 12px; font-weight: 600; background: var(--lime-soft); border: 1px solid var(--lime-edge); color: var(--green); }
 .pill.violet { background: var(--violet-soft); border-color: #cfc6f8; color: var(--violet); }
@@ -255,20 +249,6 @@ code { background: var(--wash); padding: 1px 6px; border-radius: 4px; font-famil
   .cust-tabs { flex-wrap: wrap; }
   .cust-tab { min-width: 0; font-size: 12px; padding: 9px 12px; }
 }
-
-/* Proactive alerts */
-.proactive-alerts h3 { display: flex; align-items: center; gap: 8px; }
-.proactive-alerts h3 svg { color: var(--pink); }
-.alert-row { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px 16px; margin: 6px 0; border-radius: 14px; border: 1px solid var(--line); background: var(--card); cursor: pointer; transition: border-color .15s, transform .15s; }
-.alert-row:hover { border-color: var(--muted); }
-.alert-row.overdue { border-left: 3px solid var(--pink); background: var(--pink-soft); }
-.alert-row.due_today { border-left: 3px solid var(--orange); background: #fdecd7; }
-.alert-row.soon { border-left: 3px solid var(--violet); background: var(--violet-soft); }
-.alert-icon { font-size: 20px; flex-shrink: 0; }
-.alert-body { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.alert-body strong { font-size: 14px; }
-.alert-body small { color: var(--muted); font-size: 12px; }
-.alert-row svg { color: var(--muted); flex-shrink: 0; }
 
 /* Promise tracker */
 .promise-tracker .promise-list { list-style: none; padding: 0; margin: 12px 0 0 0; display: flex; flex-direction: column; gap: 0; position: relative; }
