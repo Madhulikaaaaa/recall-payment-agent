@@ -17,8 +17,8 @@
 .round-copy p { margin-top: 16px; font-size: 17px; line-height: 1.45; color: #e2e3e7; }
 .round-copy button { margin-top: 26px; }
 .round-copy .secondary { background: none; color: #fff; border-color: #6a6b72; }
-.track { position: absolute; inset: auto 0 0; height: 10px; }
-.track i { display: block; height: 100%; background: var(--lime); transition: width 0.4s var(--ease-out); }
+.round-track { position: absolute; inset: auto 0 0; height: 10px; }
+.round-track i { display: block; height: 100%; background: var(--lime); transition: width 0.4s var(--ease-out); }
 
 /* One group at a time: the numbers are the switch */
 .lane-tabs { display: flex; flex-wrap: wrap; gap: 8px 40px; padding: 10px 0 0; }

@@ -72,7 +72,7 @@
 .opening { width: min(760px, 84vw); flex: none; padding-right: 60px; }
 .opening h2 { font-size: clamp(48px, 8vw, 124px); color: var(--lime); }
 .opening p { margin-top: 24px; color: #d2d3d8; max-width: 34ch; }
-.reel { position: relative; flex: none; height: 72svh; min-height: 440px; }
+.reel { position: relative; flex: none; height: 72svh; min-height: 440px; margin-top: 4svh; }
 .reel svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--lime); stroke-width: 10; stroke-linecap: round; }
 .shot { position: absolute; display: flex; flex-direction: column; align-items: stretch; gap: 16px; width: 300px; min-height: 180px; padding: 22px; border: 0; border-radius: 28px 28px 28px 6px; background: var(--card); color: var(--night); }
 .shot span { display: flex; justify-content: space-between; align-items: baseline; }
