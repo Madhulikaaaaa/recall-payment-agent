@@ -154,7 +154,7 @@ function TryIt() {
             </button>
           ))}
         </div>
-        <a className="deeper" href="#desk/learn">Watch it learn, one interaction at a time <ArrowUpRight size={20} /></a>
+        <a className="deeper" href="#desk/fool">You owe the shop ₹50,000. Try to fool it <ArrowUpRight size={20} /></a>
       </div>
       <div className="stage">
         <motion.div className="say" animate={memory ? { rotate: 0, x: 0 } : { rotate: -4, x: -14 }} transition={SPRING} aria-live="polite">

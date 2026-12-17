@@ -143,6 +143,18 @@ class Memory:
         )
         return [result.text for result in response.results][:12]
 
+    async def records(self, customer):
+        """This customer's memories in their original wording, oldest first."""
+        response = await self.client.arecall(
+            bank_id=self.bank_id,
+            query=f"What has {customer.name} promised, and what happened on that day?",
+            tags=[tag(customer.id)],
+            tags_match="any_strict",
+            include_chunks=True,
+        )
+        texts = {chunk.text for chunk in (response.chunks or {}).values()}
+        return sorted(texts, key=lambda text: text.partition("Date: ")[2][:10])[-8:]
+
     async def reflect(self, customer, question):
         response = await self.client.areflect(
             bank_id=self.bank_id,

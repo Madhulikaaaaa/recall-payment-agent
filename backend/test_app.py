@@ -1,14 +1,17 @@
 """Checks the API with stand-ins for Hindsight and Groq. Run: python test_app.py"""
+import asyncio
 import json
 from datetime import date
 from types import SimpleNamespace as NS
 
+import httpx
 from fastapi.testclient import TestClient
+from groq import RateLimitError
 
 from advisor import Advisor
 from app import Customer, app
 from memory import Memory, describe
-from recommend import best_lesson, checked, problem, signed_by_shop
+from recommend import best_lesson, broken_days, checked, draft_problem, names_a_day, problem, signed_by_shop
 
 
 class FakeHindsight:
@@ -119,6 +122,15 @@ with TestClient(app) as api:
     events = api.post("/api/chat", json={"today": "2026-12-17", "lines": lines}).json()["events"]
     assert len(events) == 1 and events[0]["promise_date"] is None
 
+    # The game: same excuse, same instructions, and only one side sees the records.
+    FakeGroq.reply = {"reply": "Theek hai", "type": "promise", "promise_date": "2026-12-18"}
+    before = len(groq.prompts)
+    round_ = api.post("/api/duel", json={"customer": both[0], "today": "2026-12-17", "text": "Kal pakka"}).json()
+    assert round_["type"] == "promise" and round_["promise_date"] == "2026-12-18" and round_["records"] >= 1
+    plain, recalled = groq.prompts[before:]
+    assert "did not pay" not in plain and "did not pay" in recalled and "other history" not in recalled
+    assert plain.replace("None.", "") == recalled.split("Records of this customer:\n")[0] + "Records of this customer:\n" + "\nIf you ask" + recalled.split("\nIf you ask")[1]
+
     # A message that must not be sent is asked for again, with the reason.
     FakeGroq.reply = {"title": "t", "reason": "r", "message": "Pay by 5 December"}
     before = len(groq.prompts)
@@ -149,6 +161,31 @@ record = describe(c, c.events[1])
 assert "approach: Two instalments" in record, "the outcome is remembered"
 assert "part paid, Rs 50 still owed" in record
 
+class LimitedGroq(FakeGroq):
+    """The first model is used up for the day."""
+    async def create(self, model, **rest):
+        if model == "big":
+            self.refused = getattr(self, "refused", 0) + 1
+            request = httpx.Request("POST", "http://groq")
+            raise RateLimitError("limit", response=httpx.Response(429, headers={"retry-after": "900"}, request=request), body=None)
+        return await super().create(**rest)
+
+
+async def switching():
+    FakeGroq.reply = {"ok": 1}
+    limited = LimitedGroq()
+    writer = Advisor(limited, "big", "small")
+    assert await writer.ask("s", "p", 0) == {"ok": 1} and await writer.ask("s", "p", 0) == {"ok": 1}
+    assert limited.refused == 1, "a resting model is not asked again"
+    try:
+        await Advisor(LimitedGroq(), "big").ask("s", "p", 0)
+        raise SystemExit("a day-long limit must fail at once")
+    except RuntimeError:
+        pass
+
+
+asyncio.run(switching())
+
 signed = {"title": "t", "reason": "r", "message": "Hi Asha, please pay Rs 500. Regards, [Your Name]"}
 assert checked(signed, 500, date(2026, 12, 17))["message"] == "Hi Asha, please pay Rs 500."
 
@@ -161,6 +198,13 @@ for bad in ("31,000 aaj aur baaki 5 December tak kar dijiye", "Please pay by 5th
     assert problem(bad, day), bad
 for good in ("baaki 5 January tak kar dijiye", "Your bill was due 10 December.", "Please pay by 24 December 2026.", "Shall I send the GST invoice copy?", "GST invoice hum bhej denge"):
     assert problem(good, day) is None, good
+
+assert draft_problem("We can offer a 2% discount if you pay by 20 December", day)
+assert draft_problem("Please pay by 20 December", day) is None
+kept = ["Event: Promised to pay\nDate: 2026-12-10\nPromised date: 2026-12-11", "Event: Promised to pay\nPromised date: 2026-12-20"]
+assert broken_days(kept, day) == [date(2026, 12, 11)]
+assert names_a_day("Aapne 11 Dec bola tha", [date(2026, 12, 11)]) and names_a_day("Friday bola tha", [date(2026, 12, 11)])
+assert not names_a_day("Theek hai, 20 Dec tak", [date(2026, 12, 11)])
 
 notes = [
     "Before the bill is due: UPI link led to payment 3 of 3 times.",

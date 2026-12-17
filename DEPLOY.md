@@ -18,6 +18,7 @@ Deploy the backend first so the frontend knows its URL.
    - `HINDSIGHT_API_KEY` = your Hindsight API key.
    - `GROQ_API_KEY` = your Groq key.
    - `GROQ_MODEL` = `openai/gpt-oss-120b` (or whichever model you want).
+   - `GROQ_BACKUP_MODELS` = leave unset to use `qwen/qwen3.8-27b,openai/gpt-oss-20b` when the first model hits its daily limit.
    - `HINDSIGHT_BANK` = `recall-desk` (or any name; one per business).
    - `ALLOWED_ORIGINS` = leave unset for now; set it later to your Vercel URL.
 5. Open **Settings → Networking** and click **Generate Domain**.

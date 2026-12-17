@@ -17,7 +17,7 @@ from hindsight_client import Hindsight
 from pydantic import BaseModel, Field
 
 from advisor import Advisor
-from chat import checked_events
+from chat import checked_events, promised
 from memory import Memory
 from recommend import best_lesson, checked, confidence, signed_by_shop
 
@@ -73,6 +73,12 @@ class AskIn(BaseModel):
     question: str = Field(min_length=1, max_length=300)
 
 
+class DuelIn(BaseModel):
+    customer: Customer
+    today: date
+    text: str = Field(min_length=1, max_length=300)
+
+
 class SyncIn(BaseModel):
     customers: list[Customer] = Field(max_length=100)
 
@@ -122,7 +128,12 @@ async def lifespan(app):
     client = Hindsight(base_url=url, api_key=key) if url and key else None
     app.state.memory = Memory(client, os.getenv("HINDSIGHT_BANK", "recall-desk")) if client else None
     app.state.advisor = (
-        Advisor(AsyncGroq(api_key=groq_key), os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"))
+        # No retries in the client: Advisor moves to the next model instead of waiting.
+        Advisor(
+            AsyncGroq(api_key=groq_key, max_retries=0),
+            os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
+            *(m.strip() for m in os.getenv("GROQ_BACKUP_MODELS", "qwen/qwen3.8-27b,openai/gpt-oss-20b").split(",") if m.strip()),
+        )
         if groq_key
         else None
     )
@@ -274,6 +285,25 @@ async def read_chat(body: ChatIn, request: Request):
         return {"events": []}
     found = await call(part(request, "advisor").read_chat(lines, body.today))
     return {"events": checked_events(found, lines)}
+
+
+@app.post("/api/duel")
+async def duel(body: DuelIn, request: Request):
+    """The game: the same model answers the same excuse twice, once with Hindsight's records and once without."""
+    memory, advisor = part(request, "memory"), part(request, "advisor")
+    owed = sum(i.amount - i.paid for i in body.customer.invoices)
+    records = await call(memory.records(body.customer))
+    asks = [advisor.answer(body.text, owed, body.today, r) for r in ([[], records] if records else [[]])]
+    answers = await call(asyncio.gather(*asks))
+    plain, recall = answers[0], answers[-1]  # on the first turn nobody remembers anything: one answer for both
+    day = promised(recall["promise_date"], body.today) if recall["type"] == "promise" else None
+    return {
+        "plain": plain["reply"],
+        "recall": recall["reply"],
+        "type": "promise" if recall["type"] == "promise" else "reply",
+        "promise_date": day,
+        "records": len(records),
+    }
 
 
 @app.post("/api/style")

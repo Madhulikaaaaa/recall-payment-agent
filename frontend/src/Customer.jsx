@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { AlertTriangle, Footprints, Hourglass, Zap, TrendingUp, Clock, FileText } from 'lucide-react'
 import { advise, balance, formatDate, openInvoice, rupees } from './advice.js'
 import { decide } from './round.js'
-import { fromShop, missedCount, today } from './store.js'
+import { fromShop, today } from './store.js'
 import { adviseWithShop } from './lessons.js'
 import { readLines } from './Import.jsx'
 import { post } from './api.js'
@@ -10,6 +10,7 @@ import { behaviourScore } from './score.js'
 import { whatIf, worksFor } from './analytics.js'
 import { stages } from './evolution.js'
 import Ask from './Ask.jsx'
+import PakkaMeter from './PakkaMeter.jsx'
 import PromiseTracker from './PromiseTracker.jsx'
 import ConflictBanner from './ConflictBanner.jsx'
 import { Bills, Records, Timeline } from './Profile.jsx'
@@ -41,8 +42,6 @@ function PlanNote({ decision }) {
 export default function Customer({ customer, customers, memory, setMemory, onAdd, onEdit, backend, synced }) {
   const invoice = openInvoice(customer)
   const { advice, source } = useAdvice(customer, customers, memory, backend, synced)
-  const promises = customer.events.filter((e) => e.type === 'promise').length
-  const payments = customer.events.filter((e) => e.type === 'payment').length
   const [tab, setTab] = useState('action')
 
   return (
@@ -65,15 +64,7 @@ export default function Customer({ customer, customers, memory, setMemory, onAdd
         </div>
       </div>
 
-      {/* ── Stats strip ────────────────────────────────── */}
-      <div className="cust-stats">
-        {[['Promises made', promises, 'amber'], ['Promises missed', missedCount(customer), 'red'], ['Payments made', payments, 'green']].map(([label, value, tone]) => (
-          <div className={'cust-stat ' + tone} key={label}>
-            <small>{label}</small>
-            <strong>{value}</strong>
-          </div>
-        ))}
-      </div>
+      <PakkaMeter customer={customer} today={today} />
 
       {/* ── Tabs ───────────────────────────────────────── */}
       <div className="cust-tabs" role="tablist">
