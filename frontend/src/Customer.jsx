@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AlertTriangle, Sparkles } from 'lucide-react'
+import { AlertTriangle, Brain, ChevronRight, FileText, History, MessageSquare, Sparkles, Target, TrendingUp, Zap } from 'lucide-react'
 import { advise, balance, formatDate, openInvoice, rupees } from './advice.js'
 import { missedCount, today } from './store.js'
 import { post } from './api.js'
@@ -14,57 +14,115 @@ import { Bills, Records, Timeline } from './Profile.jsx'
 
 const KINDS = { promise: 'Promise', broken_promise: 'Missed promise', payment: 'Payment', reply: 'Reply', message: 'You sent', feedback: 'Feedback' }
 
+const TABS = [
+  { key: 'action', label: 'Action', icon: Zap },
+  { key: 'insights', label: 'Insights', icon: TrendingUp },
+  { key: 'history', label: 'History', icon: History },
+  { key: 'details', label: 'Details', icon: FileText },
+]
+
 export default function Customer({ customer, customers, memory, setMemory, onAdd, backend, synced }) {
   const invoice = openInvoice(customer)
   const { advice, source } = useAdvice(customer, memory, backend, synced)
-  const promises = customer.events.filter((e) => e.type === 'promise').length
+  const promisesMade = customer.events.filter((e) => e.type === 'promise').length
   const payments = customer.events.filter((e) => e.type === 'payment').length
+  const missed = missedCount(customer)
+  const { score, band } = behaviourScore(customer, today)
+  const [tab, setTab] = useState('action')
 
   return (
-    <>
-      <div className="title">
-        <div>
-          <span className="mono">Customer · {customer.name}</span>
-          <h2>{customer.business}</h2>
-          <p className="muted">
-            {invoice ? `${invoice.id} · ${rupees(balance(invoice))} · due ${formatDate(invoice.due_date)}` : 'Fully paid'}
-          </p>
+    <div className="cust-page">
+      {/* ── Hero header ── */}
+      <div className="cust-hero">
+        <div className="cust-hero-left">
+          <div className="cust-avatar-big">
+            <span>{customer.name[0]}</span>
+          </div>
+          <div>
+            <span className="mono">Customer</span>
+            <h2 className="cust-name">{customer.business}</h2>
+            <p className="muted">
+              {invoice ? `${invoice.id} · ${rupees(balance(invoice))} · due ${formatDate(invoice.due_date)}` : 'Fully paid'}
+            </p>
+          </div>
         </div>
-        <div className="segment" role="group" aria-label="Memory">
-          {[false, true].map((on) => (
-            <button key={String(on)} className={memory === on ? 'on' : ''} aria-pressed={memory === on} onClick={() => setMemory(on)}>
-              {on ? 'With memory' : 'Without memory'}
-            </button>
-          ))}
+        <div className="cust-hero-right">
+          <div className="segment" role="group" aria-label="Memory">
+            {[false, true].map((on) => (
+              <button key={String(on)} className={memory === on ? 'on' : ''} aria-pressed={memory === on} onClick={() => setMemory(on)}>
+                {on ? 'With memory' : 'Without memory'}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      <div className="stats">
-        {[['Promises made', promises, 'amber'], ['Promises missed', missedCount(customer), 'red'], ['Payments made', payments, 'green']].map(([label, value, tone]) => (
-          <div className={'panel stat ' + tone} key={label}>
-            <small>{label}</small>
-            <strong>{value}</strong>
-          </div>
-        ))}
+      {/* ── Quick stats strip ── */}
+      <div className="cust-stats-strip">
+        <div className="cust-stat-card glow-lime">
+          <span className="cust-stat-n">{promisesMade}</span>
+          <span className="cust-stat-l">Promises</span>
+        </div>
+        <div className="cust-stat-card glow-pink">
+          <span className="cust-stat-n">{missed}</span>
+          <span className="cust-stat-l">Missed</span>
+        </div>
+        <div className="cust-stat-card glow-violet">
+          <span className="cust-stat-n">{payments}</span>
+          <span className="cust-stat-l">Payments</span>
+        </div>
+        <div className={'cust-score-card cust-score-' + band.tone}>
+          <span className="cust-score-n">{score}</span>
+          <span className="cust-score-label">{band.label}</span>
+          <span className="cust-score-bar"><span style={{ width: score + '%' }} /></span>
+        </div>
       </div>
 
       <ConflictBanner customer={customer} />
-      <Score customer={customer} />
-      {customers && <PlaybookHint customer={customer} customers={customers} />}
 
-      {invoice && !advice && <section className="panel muted">Recall is thinking…</section>}
-      {advice && <Advice key={`${memory} ${advice.message}`} source={source} advice={advice} memory={memory} onSent={onAdd} invoiceId={invoice.id} />}
-      {invoice && <ReplyForm invoiceId={invoice.id} onAdd={onAdd} />}
+      {/* ── Tab nav ── */}
+      <div className="cust-tabs">
+        {TABS.map((t) => (
+          <button key={t.key} className={tab === t.key ? 'cust-tab on' : 'cust-tab'} onClick={() => setTab(t.key)}>
+            <t.icon size={15} />
+            {t.label}
+          </button>
+        ))}
+      </div>
 
-      {backend.memory && <Ask key={customer.id} customer={customer} />}
+      {/* ── Tab panels ── */}
+      <div className="cust-tab-panel">
+        {tab === 'action' && (
+          <>
+            {customers && <PlaybookHint customer={customer} customers={customers} />}
+            {invoice && !advice && <section className="panel muted cust-thinking">Recall is thinking<span className="dots"><span>.</span><span>.</span><span>.</span></span></section>}
+            {advice && <Advice key={`${memory} ${advice.message}`} source={source} advice={advice} memory={memory} onSent={onAdd} invoiceId={invoice.id} />}
+            {invoice && <ReplyForm invoiceId={invoice.id} onAdd={onAdd} />}
+            {backend.memory && <Ask key={customer.id} customer={customer} />}
+          </>
+        )}
 
-      <PromiseTracker customer={customer} />
-      <WhatIf customer={customer} />
-      <Evolution customer={customer} />
-      <Records customer={customer} />
-      <Bills customer={customer} />
-      <Timeline customer={customer} />
-    </>
+        {tab === 'insights' && (
+          <>
+            <Score customer={customer} />
+            <PromiseTracker customer={customer} />
+            <WhatIf customer={customer} />
+            <Evolution customer={customer} />
+          </>
+        )}
+
+        {tab === 'history' && (
+          <>
+            <Records customer={customer} />
+            <Timeline customer={customer} />
+          </>
+        )}
+
+        {tab === 'details' && (
+          <Bills customer={customer} />
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -91,7 +149,7 @@ function useAdvice(customer, memory, backend, synced) {
         advice: { ...a, evidence: a.evidence.map(tidy) },
         source: a.source === 'reflect+groq'
           ? 'Hindsight reflect on this history, written by Groq'
-          : a.source === 'reflect' ? 'Hindsight reflect on this customer’s history' : 'Written by Groq with no memory',
+          : a.source === 'reflect' ? 'Hindsight reflect on this customer\u2019s history' : 'Written by Groq with no memory',
       }),
       () => current && setResult({ key, ...rules() }),
     )
@@ -113,14 +171,12 @@ function Advice({ advice, source, memory, invoiceId, onSent }) {
     setText(next === 'Firm' ? `${advice.message.replace(/^Hi /, 'Dear ')} Please confirm by today.` : advice.message)
   }
   const copy = () => navigator.clipboard.writeText(text).then(() => setNote('Copied'), () => setNote('Could not copy'))
-  // Subject lines go to the owner's email client, which fills in the customer's address.
   const subject = `${invoiceId}: ${advice.title}`
   const mailto = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`
   const sent = () => {
     onSent({ date: today, type: 'message', invoice_id: invoiceId, text: `Sent: ${text}`, strategy: advice.title.slice(0, 60) })
     setNote('Saved to history')
   }
-  // Nothing is sent when the owner dismisses; the rejection itself is what the learning loop records.
   const dismiss = () => {
     onSent({ date: today, type: 'feedback', invoice_id: invoiceId, text: `Dismissed suggestion: ${advice.title}` })
     setNote('Dismissed and recorded. Nothing was sent.')
@@ -130,7 +186,7 @@ function Advice({ advice, source, memory, invoiceId, onSent }) {
     <section className={memory ? 'panel advice smart' : 'panel advice'}>
       <div className="title">
         <div>
-          <small className="label">{!memory ? 'Generic reminder' : advice.evidence.length ? 'Based on this customer’s history' : 'No history used'}</small>
+          <small className="label">{!memory ? 'Generic reminder' : advice.evidence.length ? 'Based on this customer\u2019s history' : 'No history used'}</small>
           <h3>{advice.title}</h3>
         </div>
         <div className="segment small">
@@ -293,7 +349,7 @@ function ReplyForm({ invoiceId, onAdd }) {
             <option key={k} value={k}>{KINDS[k]}</option>
           ))}
         </select>
-        {paying && <input className="amount" type="number" min="1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Amount ₹" aria-label="Amount paid" />}
+        {paying && <input className="amount" type="number" min="1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Amount" aria-label="Amount paid" />}
         {promising && <input type="date" min={today} value={due} onChange={(e) => setDue(e.target.value)} aria-label="Promised date" />}
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Can I pay in parts?" aria-label="Details" />
         <button className="primary" disabled={!ready}>Save</button>
