@@ -71,8 +71,15 @@ export default function AddCustomer({ onAdd, onCancel }) {
 
   return (
     <>
-      <form className="panel form" onSubmit={submit}>
-        <h2>Add customer</h2>
+      <header className="title">
+        <div>
+          <span className="mono">Workspace</span>
+          <h2>Add customer</h2>
+        </div>
+      </header>
+      <div className="split even">
+      <form className="panel form full" onSubmit={submit}>
+        <h3>New customer</h3>
         <label>Customer name<input name="name" required pattern=".*\S.*" /></label>
         <label>Business name<input name="business" required pattern=".*\S.*" /></label>
         <label>Amount due (₹)<input name="amount" type="number" min="1" required /></label>
@@ -83,7 +90,7 @@ export default function AddCustomer({ onAdd, onCancel }) {
         </div>
       </form>
 
-      <section className="panel form">
+      <section className="panel form full">
         <h3>Or import a CSV</h3>
         <p className="muted">Columns: <code>name, business, amount, due_date</code> (YYYY-MM-DD). One customer per row.</p>
         <label>Pick a file<input type="file" accept=".csv,text/csv" onChange={onFile} /></label>
@@ -108,6 +115,7 @@ export default function AddCustomer({ onAdd, onCancel }) {
         )}
         {notice && <small role="status">{notice}</small>}
       </section>
+      </div>
     </>
   )
 }
