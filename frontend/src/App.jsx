@@ -12,6 +12,7 @@ import MemoryTest from './MemoryTest.jsx'
 import Playbook from './Playbook.jsx'
 import { status } from './advice.js'
 import { today } from './store.js'
+import VoiceAgent from './VoiceAgent.jsx'
 
 const FILTERS = {
   All: () => true,
@@ -136,6 +137,7 @@ export default function App() {
       </aside>
 
       <div className="content">
+        <VoiceAgent customers={customers} onRecord={record} onNavigate={setView} />
         {view === 'list' ? (
           <Customers customers={customers} onOpen={setView} />
         ) : view === 'add' ? (
