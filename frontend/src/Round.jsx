@@ -106,7 +106,7 @@ export default function Round({ customers, backend, round, setRound, onRecord, o
             </div>
           )}
         </div>
-        {current && <div className="track" role="progressbar" aria-label="Bills decided" aria-valuemin={0} aria-valuemax={round?.total ?? 0} aria-valuenow={items.length}><i style={{ width: `${round ? (items.length / round.total) * 100 : 0}%` }} /></div>}
+        {current && <div className="round-track" role="progressbar" aria-label="Bills decided" aria-valuemin={0} aria-valuemax={round?.total ?? 0} aria-valuenow={items.length}><i style={{ width: `${round ? (items.length / round.total) * 100 : 0}%` }} /></div>}
       </section>
 
       {finished && (
