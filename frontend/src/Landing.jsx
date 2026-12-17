@@ -40,8 +40,8 @@ export default function Landing() {
         </div>
         <div className="card lime">
           <span className="label">Sample customer</span>
-          <strong>₹20,000</strong>
-          <p>waiting from Ramesh Cloth House</p>
+          <strong>₹62,000</strong>
+          <p>waiting from Agarwal Cloth House</p>
         </div>
         <div className="card pink">
           <span className="label">Promises missed</span>

@@ -3,7 +3,7 @@ import data from '../../backend/data/sample_data.json'
 import { balance, openInvoice } from './advice.js'
 
 export const today = data.today
-const KEY = 'recall-customers-v2'
+const KEY = 'recall-customers-v3'
 
 // Changes are kept in this browser until the backend exists.
 export function useCustomers() {
