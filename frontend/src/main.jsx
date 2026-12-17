@@ -5,7 +5,11 @@ import '@fontsource-variable/bricolage-grotesque/opsz.css'
 import '@fontsource-variable/jetbrains-mono'
 import App from './App.jsx'
 import Landing from './Landing.jsx'
+import { MotionConfig } from 'motion/react'
+import { Shutters } from './Shapes.jsx'
 import './styles.css'
+import './shapes.css'
+import './desk.css'
 
 function Root() {
   const [hash, setHash] = useState(window.location.hash)
@@ -14,7 +18,13 @@ function Root() {
     window.addEventListener('hashchange', update)
     return () => window.removeEventListener('hashchange', update)
   }, [])
-  return hash === '#desk' ? <App /> : <Landing />
+  const desk = hash === '#desk'
+  return (
+    <MotionConfig reducedMotion="user">
+      <Shutters key={String(desk)} />
+      {desk ? <App /> : <Landing />}
+    </MotionConfig>
+  )
 }
 
 createRoot(document.getElementById('root')).render(<Root />)

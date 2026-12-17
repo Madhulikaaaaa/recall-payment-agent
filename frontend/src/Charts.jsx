@@ -54,10 +54,10 @@ export function Columns({ customers, onOpen }) {
         <span><i className="missed" /> Missed a promise</span>
       </div>
       <div className="columns">
-        {rows.map((c) => (
+        {rows.map((c, i) => (
           <button key={c.id} onClick={() => onOpen(c.id)} title={`${c.business}: ${rupees(owed(c))}, ${missedCount(c)} missed`}>
             <small>₹{(owed(c) / 1000).toFixed(owed(c) % 1000 ? 1 : 0)}k</small>
-            <span><b className={missedCount(c) ? 'missed' : 'kept'} style={{ height: `${(owed(c) / max) * 100}%` }} /></span>
+            <span><b className={missedCount(c) ? 'missed' : 'kept'} style={{ height: `${(owed(c) / max) * 100}%`, animationDelay: `${0.25 + i * 0.06}s` }} /></span>
             <em>{c.name}</em>
           </button>
         ))}

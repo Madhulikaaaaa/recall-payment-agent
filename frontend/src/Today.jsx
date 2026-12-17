@@ -1,4 +1,5 @@
-import { AlertTriangle, ArrowRight, Bell, Clock, HandCoins, Users, XCircle } from 'lucide-react'
+import { ArrowRight, Bell, Clock, HandCoins, Users, XCircle } from 'lucide-react'
+import Mosaic from './Mosaic.jsx'
 import { Columns, Donut } from './Charts.jsx'
 import { advise, formatDate, openInvoice, rupees } from './advice.js'
 import { collectedInMonth, promises } from './history.js'
@@ -39,21 +40,18 @@ export default function Today({ customers, onOpen }) {
         </div>
       </header>
 
-      <div className="bento">
-        <section className="hero">
-          <span className="mono">Money waiting</span>
-          <strong>{rupees(sum(customers))}</strong>
-          <p>in unpaid bills. Recall keeps every promise made against it, so you know who to ask and how.</p>
-          <div>
-            <span>{customers.filter((c) => owed(c) > 0).length} open accounts</span>
-            <span>{count('promise')} promises logged</span>
-          </div>
-        </section>
-        <Tile tone="lime" icon={Clock} label="Overdue" value={rupees(sum(queue))} note="past the due date" />
-        <Tile tone="pink" icon={XCircle} label="Missed promises" value={count('broken_promise')} note="dates agreed, not paid" />
-        <Tile icon={Users} label="To contact" tone="violet" value={queue.length} note="customers today" />
-        <Tile icon={HandCoins} label="Collected" value={rupees(collectedInMonth(customers, today))} note="received this month" />
-      </div>
+      <Mosaic
+        label="Money waiting"
+        value={rupees(sum(customers))}
+        text="in unpaid bills. Recall keeps every promise made against it, so you know who to ask and how."
+        facts={[`${customers.filter((c) => owed(c) > 0).length} open accounts`, `${count('promise')} promises logged`]}
+        tiles={[
+          { tone: 'lime', icon: Clock, label: 'Overdue', value: rupees(sum(queue)), note: 'past the due date' },
+          { tone: 'pink', icon: XCircle, label: 'Missed promises', value: count('broken_promise'), note: 'dates agreed, not paid' },
+          { tone: 'violet', icon: Users, label: 'To contact', value: queue.length, note: 'customers today' },
+          { tone: 'plain', icon: HandCoins, label: 'Collected', value: rupees(collectedInMonth(customers, today)), note: 'received this month' },
+        ]}
+      />
 
       {proactive.length > 0 && (
         <section className="panel proactive-alerts">
@@ -97,7 +95,7 @@ export default function Today({ customers, onOpen }) {
         </section>
       </div>
 
-      <section className="panel">
+      <section className="panel chart">
         <h3>Who owes the most</h3>
         <Columns customers={customers} onOpen={onOpen} />
       </section>
@@ -126,16 +124,5 @@ export default function Today({ customers, onOpen }) {
         </section>
       </div>
     </>
-  )
-}
-
-function Tile({ tone = '', icon: Icon, label, value, note }) {
-  return (
-    <section className={'tile ' + tone}>
-      <span className="mono">{label}</span>
-      <span className="badge"><Icon size={17} /></span>
-      <strong>{value}</strong>
-      <small>{note}</small>
-    </section>
   )
 }

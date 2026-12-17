@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { BarChart3, Download, FlaskConical, LayoutDashboard, Plus, RefreshCw, RotateCcw, Search, Users } from 'lucide-react'
+import { motion } from 'motion/react'
 import { rupees } from './advice.js'
 import { exportCsv, isOverdue, missedCount, owed, useCustomers } from './store.js'
 import { post, useBackend } from './api.js'
@@ -12,6 +13,14 @@ import MemoryTest from './MemoryTest.jsx'
 import { status } from './advice.js'
 import { today } from './store.js'
 import VoiceAgent from './VoiceAgent.jsx'
+
+const NAV = [
+  ['today', 'Today', LayoutDashboard],
+  ['list', 'Customers', Users],
+  ['add', 'Add customer', Plus],
+  ['analytics', 'Analytics', BarChart3],
+  ['memorytest', 'Memory test', FlaskConical],
+]
 
 const FILTERS = {
   All: () => true,
@@ -72,21 +81,12 @@ export default function App() {
           </div>
         </a>
         <span className="mono section">Workspace</span>
-        <button className={view === 'today' ? 'nav active' : 'nav'} onClick={() => setView('today')}>
-          <LayoutDashboard size={17} /> Today
-        </button>
-        <button className={view === 'list' ? 'nav active' : 'nav'} onClick={() => setView('list')}>
-          <Users size={17} /> Customers
-        </button>
-        <button className={view === 'add' ? 'nav active' : 'nav'} onClick={() => setView('add')}>
-          <Plus size={17} /> Add customer
-        </button>
-        <button className={view === 'analytics' ? 'nav active' : 'nav'} onClick={() => setView('analytics')}>
-          <BarChart3 size={17} /> Analytics
-        </button>
-<button className={view === 'memorytest' ? 'nav active' : 'nav'} onClick={() => setView('memorytest')}>
-          <FlaskConical size={17} /> Memory test
-        </button>
+        {NAV.map(([id, label, Icon]) => (
+          <button key={id} className={view === id ? 'nav active' : 'nav'} aria-current={view === id ? 'page' : undefined} onClick={() => setView(id)}>
+            {view === id && <motion.i layoutId="nav" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
+            <Icon size={17} /> <span>{label}</span>
+          </button>
+        ))}
         <span className="mono section">Accounts</span>
         <label className="search">
           <Search size={15} />
@@ -133,6 +133,7 @@ export default function App() {
       </aside>
 
       <main className="content" key={view}>
+        <div className="sweep" aria-hidden="true"><i /><i /><i /></div>
         <VoiceAgent customers={customers} onRecord={record} onNavigate={setView} />
         {view === 'list' ? (
           <Customers customers={customers} onOpen={setView} />
