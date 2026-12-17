@@ -95,7 +95,6 @@ export default function Customer({ customer, customers, memory, setMemory, onAdd
         {tab === 'action' && (
           <>
             {memory && <PlanNote decision={decide(customer, today)} />}
-            <ConflictBanner customer={customer} />
             {invoice && !advice && <section className="panel muted">Recall is thinking…</section>}
             {advice && <Advice key={`${memory} ${advice.message}`} source={source} advice={advice} memory={memory} onSent={onAdd} invoiceId={invoice.id} />}
             {invoice && <ReplyForm invoiceId={invoice.id} onAdd={onAdd} />}
@@ -117,6 +116,7 @@ export default function Customer({ customer, customers, memory, setMemory, onAdd
             <Records customer={customer} />
             <Bills customer={customer} />
             <Timeline customer={customer} />
+            <ConflictBanner customer={customer} />
           </>
         )}
 

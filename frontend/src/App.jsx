@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { isOverdue, ledger, missedCount, owed, useCustomers } from './store.js'
+import { ledger, useCustomers } from './store.js'
 import { post, useBackend } from './api.js'
 import Sidebar from './Sidebar.jsx'
 import Today from './Today.jsx'
@@ -12,19 +12,11 @@ import Analytics from './Analytics.jsx'
 import MemoryTest from './MemoryTest.jsx'
 import VoiceAgent from './VoiceAgent.jsx'
 
-const FILTERS = {
-  All: () => true,
-  Overdue: isOverdue,
-  Missed: (c) => missedCount(c) > 0,
-}
-
 export default function App() {
   const { customers, addEvent, addCustomer, reset } = useCustomers()
   // A page name or a customer id. #desk/learn opens a page directly.
   const [view, setView] = useState(() => window.location.hash.split('/')[1] || (customers.length ? 'today' : 'add'))
   const [round, setRound] = useState(null) // kept here so leaving the page does not lose the approvals
-  const [query, setQuery] = useState('')
-  const [filter, setFilter] = useState('All')
   const [memory, setMemory] = useState(true)
   const backend = useBackend()
   const [synced, setSynced] = useState(0) // bumps when Hindsight has new memories
@@ -64,18 +56,10 @@ export default function App() {
   }
 
   const customer = customers.find((c) => c.id === view)
-  const shown = customers
-    .filter(FILTERS[filter])
-    .filter((c) => `${c.name} ${c.business}`.toLowerCase().includes(query.trim().toLowerCase()))
-    .sort((a, b) => owed(b) - owed(a))
 
   return (
     <div className="app">
-      <Sidebar
-        view={view} setView={setView} customers={customers} shown={shown}
-        query={query} setQuery={setQuery} filters={Object.keys(FILTERS)} filter={filter} setFilter={setFilter}
-        backend={backend} notice={notice} onSync={sync} onReset={startOver}
-      />
+      <Sidebar view={view} setView={setView} customers={customers} backend={backend} notice={notice} onSync={sync} onReset={startOver} />
 
       <main className="content" key={view}>
         <div className="sweep" aria-hidden="true"><i /><i /><i /></div>
@@ -87,9 +71,9 @@ export default function App() {
         ) : view === 'round' ? (
           <Round customers={customers} backend={backend} round={round} setRound={setRound} onRecord={record} onOpen={setView} />
         ) : view === 'learn' ? (
-          <Learn customers={customers} backend={backend} />
+          <Learn customers={customers} backend={backend} onCompare={() => setView('memorytest')} />
         ) : view === 'analytics' ? (
-          <Analytics customers={customers} memories={savedToMemory} />
+          <Analytics customers={customers} memories={savedToMemory} onOpen={setView} />
         ) : view === 'memorytest' ? (
           <MemoryTest customers={customers} backend={backend} />
         ) : customer ? (

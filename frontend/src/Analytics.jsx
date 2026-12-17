@@ -1,42 +1,30 @@
-import { Activity, CheckCircle2, HandCoins, MessageSquare, XCircle } from 'lucide-react'
-import Mosaic from './Mosaic.jsx'
+import Headline from './Headline.jsx'
+import { Columns, Donut } from './Charts.jsx'
 import { promises } from './history.js'
-import { today } from './store.js'
-import { rupees } from './advice.js'
-import { acceptedCount, recoveredAfterMessages, strategyLeaderboard, totals } from './analytics.js'
+import { daysLate, isOverdue, owed, today } from './store.js'
+import { openInvoice, rupees } from './advice.js'
+import { recoveredAfterMessages, strategyLeaderboard, totals } from './analytics.js'
 
-export default function Analytics({ customers, memories }) {
+export default function Analytics({ customers, memories, onOpen }) {
   const t = totals(customers)
-  const accepted = acceptedCount(customers)
   const recovered = recoveredAfterMessages(customers)
-  const board = strategyLeaderboard(customers)
+  const board = strategyLeaderboard(customers).slice(0, 6)
   const kept = customers.flatMap((c) => promises(c, today)).filter((p) => p.status === 'Paid').length
   const topWorked = board[0]?.worked ?? 0
 
+  const late = (c) => daysLate(openInvoice(c).due_date)
+  const ageing = [
+    ['1–15 days', 1, 15],
+    ['16–45 days', 16, 45],
+    ['Over 45 days', 46, Infinity],
+  ].map(([label, from, to]) => [label, customers.filter((c) => isOverdue(c) && late(c) >= from && late(c) <= to).reduce((s, c) => s + owed(c), 0)])
+
   return (
     <>
-      <header className="title">
-        <div>
-          <span className="mono">Learning loop</span>
-          <h2>Analytics</h2>
-        </div>
-        <div className="pills">
-          <span className="pill">{customers.length} customers</span>
-          <span className="pill violet">Figures from the recorded events</span>
-        </div>
-      </header>
-
-      <Mosaic
-        label="In Hindsight"
+      <Headline
+        title={memories != null ? 'Memories in Hindsight' : 'Interactions recorded'}
         value={memories ?? t.interactions}
-        text={memories != null ? 'memories saved in Hindsight after your last sync' : 'customer interactions recorded (press Sync memory to save them to Hindsight)'}
-        facts={[`${t.messages} messages sent`, `${t.replies} replies received`]}
-        tiles={[
-          { tone: 'lime', icon: HandCoins, label: 'Recovered after a message', value: rupees(recovered), note: 'paid after a reminder or offer' },
-          { tone: 'pink', icon: XCircle, label: 'Promises missed', value: t.misses, note: 'dates agreed, not paid' },
-          { tone: 'violet', icon: MessageSquare, label: 'Sent by you', value: accepted, note: 'recommendations marked as sent' },
-          { tone: 'plain', icon: CheckCircle2, label: 'Promises kept', value: kept, note: `out of ${t.promises} made` },
-        ]}
+        text={`${rupees(recovered)} was paid after a reminder or an offer. ${kept} of ${t.promises} promises were kept, and ${t.misses} were missed.`}
       />
 
       <section className="panel">
@@ -54,28 +42,14 @@ export default function Analytics({ customers, memories }) {
         ))}
       </section>
 
-      <section className="panel">
-        <h3>Who responds to what</h3>
-        <p className="muted">The shape of the message that led to payment for each customer, from their own history.</p>
-        <div className="scroll"><table>
-          <thead><tr><th>Customer</th><th>Approach that worked</th><th>Tries</th></tr></thead>
-          <tbody>
-            {customers.map((c) => {
-              const first = strategyLeaderboard([c])[0]
-              return (
-                <tr key={c.id}>
-                  <td><strong>{c.name}</strong><small>{c.business}</small></td>
-                  <td>{first ? first.strategy : <span className="muted">No message with a tagged approach yet</span>}</td>
-                  <td>{first ? `${first.worked} of ${first.tried}` : '—'}</td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table></div>
+      <section className="panel chart">
+        <h3>Who owes the most</h3>
+        <Columns customers={customers} onOpen={onOpen} />
       </section>
 
-      <section className="panel muted">
-        <Activity size={14} /> Figures are counted from the recorded events. Press Sync to store them in Hindsight too.
+      <section className="panel">
+        <h3>How late is the money?</h3>
+        <Donut data={ageing} />
       </section>
     </>
   )

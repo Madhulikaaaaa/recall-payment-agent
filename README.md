@@ -16,7 +16,7 @@ after the Saturday bazaar, but that knowledge lives in one person's head. Recall
    date and asks to pay in parts, it offers two instalments, and it opens with that on his next bill.
 3. **Run live** (needs the backend): teaches a brand-new Hindsight memory the same history, one interaction at a time,
    and asks it again along the way. These answers are not scripted.
-4. **Memory test**: the same customer and bill, with memory off and on.
+4. **Compare memory off and memory on** (at the end of Watch it learn): the same customer and bill, side by side.
 
 ## What it does
 
@@ -69,7 +69,7 @@ Website, in a second terminal:
     npm install
     npm run dev
 
-Open the address it prints, open the desk, and press **Sync** once (about two minutes for the demo ledger).
+Open the address it prints, open the desk, click the shop name at the bottom left, and press **Sync memory** once (about two minutes for the demo ledger).
 If the demo data changes, set a new `HINDSIGHT_BANK` name in `.env` before syncing, so old memories do not mix in.
 On Groq's free tier a live round takes about a minute, and so does *Run live*.
 

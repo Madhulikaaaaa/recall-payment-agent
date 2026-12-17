@@ -80,8 +80,8 @@ export default function VoiceAgent({ customers, onRecord, onNavigate }) {
   return (
     <div className="voice-agent">
       {stage === 'idle' && (
-        <button className="voice-btn" onClick={startListening} title="Speak to record an event">
-          <Mic size={18} /> Voice entry
+        <button className="voice-btn" onClick={startListening} title="Speak to record an event" aria-label="Voice entry">
+          <Mic size={20} />
         </button>
       )}
 
