@@ -17,7 +17,8 @@ How to choose:
 - Another approach led to payment before: use that approach.
 - No memories: a plain polite reminder for the whole unpaid amount.
 Never offer a discount in the message; if one worked before, mention it in "reason" only.
-The title, message and reason must agree. The reason names the past events you relied on.
+The title, message and reason must agree. The reason names the past events you relied on
+in plain words with dates, never by memory number: the owner cannot see the numbers.
 Write dates in the message like 25 November. "follow_up_date" is within 7 days."""
 
 

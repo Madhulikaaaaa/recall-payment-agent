@@ -34,17 +34,19 @@ function readRows(text) {
   const nameI = idx(['name', 'customer', 'customer_name'])
   const busI = idx(['business', 'business_name', 'shop'])
   const amtI = idx(['amount', 'amount_due', 'balance', 'outstanding'])
+  const phoneI = idx(['phone', 'mobile', 'whatsapp'])
   const dueI = idx(['due_date', 'due', 'date'])
   if (nameI < 0 || amtI < 0 || dueI < 0) return []
   return rows.slice(1).map((r) => ({
     name: (r[nameI] || '').trim(),
     business: (busI >= 0 ? r[busI] : '').trim() || (r[nameI] || '').trim(),
+    phone: (phoneI >= 0 ? r[phoneI] || '' : '').trim(),
     amount: Number(String(r[amtI] || '').replace(/[,₹\s]/g, '')),
     dueDate: (r[dueI] || '').trim(),
   })).filter((r) => r.name && r.amount > 0 && /^\d{4}-\d{2}-\d{2}$/.test(r.dueDate))
 }
 
-export default function AddCustomer({ onAdd, onCancel }) {
+export default function AddCustomer({ onAdd, onOpen, onCancel }) {
   const [csv, setCsv] = useState('')
   const [notice, setNotice] = useState('')
   const preview = csv ? readRows(csv) : []
@@ -52,7 +54,7 @@ export default function AddCustomer({ onAdd, onCancel }) {
   const submit = (e) => {
     e.preventDefault()
     const f = Object.fromEntries(new FormData(e.target))
-    onAdd({ name: f.name.trim(), business: f.business.trim(), amount: Number(f.amount), dueDate: f.dueDate })
+    onOpen(onAdd({ name: f.name.trim(), business: f.business.trim(), phone: f.phone.trim(), amount: Number(f.amount), dueDate: f.dueDate }))
   }
 
   const importAll = () => {
@@ -82,6 +84,7 @@ export default function AddCustomer({ onAdd, onCancel }) {
         <h3>New customer</h3>
         <label>Customer name<input name="name" required pattern=".*\S.*" /></label>
         <label>Business name<input name="business" required pattern=".*\S.*" /></label>
+        <label>WhatsApp number (optional)<input name="phone" type="tel" pattern="[0-9+ \-]{10,16}" /></label>
         <label>Amount due (₹)<input name="amount" type="number" min="1" required /></label>
         <label>Due date<input name="dueDate" type="date" required /></label>
         <div className="actions">
@@ -92,7 +95,7 @@ export default function AddCustomer({ onAdd, onCancel }) {
 
       <section className="panel form full">
         <h3>Or import a CSV</h3>
-        <p className="muted">Columns: <code>name, business, amount, due_date</code> (YYYY-MM-DD). One customer per row.</p>
+        <p className="muted">Columns: <code>name, business, amount, due_date</code> (YYYY-MM-DD), and <code>phone</code> if you have it. One customer per row.</p>
         <label>Pick a file<input type="file" accept=".csv,text/csv" onChange={onFile} /></label>
         <label>Or paste the CSV<textarea rows="5" value={csv} onChange={(e) => setCsv(e.target.value)} placeholder={SAMPLE} /></label>
         {csv && preview.length === 0 && (

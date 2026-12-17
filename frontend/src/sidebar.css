@@ -1,0 +1,81 @@
+/* The sidebar is a wall of separate blocks, not a panel. */
+aside { --side-gap: 6px; position: sticky; top: 8px; height: calc(100vh - 16px); margin: 8px 0 8px 8px; display: flex; flex-direction: column; gap: var(--side-gap); color: #fff; }
+aside > * { animation: side-in 0.8s var(--ease-out) backwards; }
+aside > :nth-child(2) { animation-delay: 0.08s; }
+aside > :nth-child(3) { animation-delay: 0.16s; }
+aside > :nth-child(4) { animation-delay: 0.24s; }
+@keyframes side-in { from { transform: translateX(-110%); } }
+aside button { transition: flex-grow 0.5s var(--ease-out), border-radius 0.5s var(--ease-out), background 0.2s, color 0.2s; }
+aside :focus-visible { outline-color: var(--violet); }
+
+.side-top { display: grid; grid-template-columns: 1fr 92px; gap: var(--side-gap); height: 68px; flex: none; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 22px; border-radius: 20px 99px 99px 20px; background: var(--lime); color: var(--night); text-decoration: none; }
+.brand h1 { font-size: 33px; font-weight: 800; letter-spacing: -0.045em; padding-bottom: 4px; }
+.brand svg { animation: rewind 3.6s cubic-bezier(0.75, 0, 0.2, 1) infinite; }
+.side-top .eyes { border-radius: 99px 99px 20px 99px; background: var(--orange-hot); }
+
+/* Rows share their width: the block you are on takes most of it. */
+.side-nav { display: grid; gap: var(--side-gap); flex: none; }
+.side-nav > div { display: flex; gap: var(--side-gap); height: 74px; }
+.side-nav button { --tone: var(--lime); flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 11px 13px 10px; border-radius: 18px; background: var(--night); color: #fff; text-align: left; overflow: hidden; }
+.side-nav .pink { --tone: var(--pink); }
+.side-nav .violet { --tone: var(--ramp1); }
+.side-nav .orange { --tone: var(--orange-hot); }
+.side-nav svg { flex: none; color: var(--tone); transition: transform 0.5s var(--ease-out); }
+.side-nav span { font-weight: 650; font-size: 14px; line-height: 1.1; white-space: nowrap; }
+.side-nav button:hover { flex-grow: 1.35; border-radius: 18px 18px 34px 18px; }
+.side-nav button:hover svg { transform: rotate(-14deg) scale(1.15); }
+.side-nav button.on { flex-grow: 1.7; background: var(--tone); color: var(--night); border-radius: 18px 99px 99px 18px; }
+.side-nav > div:nth-child(2) button.on { border-radius: 99px 18px 18px 99px; padding-left: 28px; }
+.side-nav button.on svg { color: var(--night); }
+.side-nav button.on span { font-size: 17px; font-weight: 750; letter-spacing: -0.02em; }
+
+/* Accounts: the coloured bar is each customer's share of the largest debt. */
+.side-accounts { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px 8px 0; border-radius: 20px 20px 6px 6px; background: var(--night); overflow: hidden; }
+.search { display: flex; align-items: center; gap: 8px; margin: 0 4px; padding: 0 13px; border-radius: 99px; background: #2b2c31; color: #b4b5bc; }
+.search input { width: 100%; border: 0; padding: 9px 0; color: #fff; box-shadow: none !important; }
+.search input::placeholder { color: #b4b5bc; }
+.search:focus-within { outline: 2px solid var(--lime); }
+.chips { display: flex; gap: 4px; margin: 0 4px; }
+.chips button { flex: 1; padding: 5px 0; border-radius: 99px; font-size: 13px; font-weight: 600; color: #d2d3d8; }
+.chips button:hover { background: #2b2c31; }
+.chips button.on { background: #fff; color: var(--night); }
+.side-accounts nav { display: grid; align-content: start; gap: 4px; padding-bottom: 12px; scrollbar-width: none; }
+.side-accounts nav > p { padding: 8px 10px; color: #d2d3d8; }
+.account { position: relative; isolation: isolate; display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 5px 13px; border-radius: 14px; text-align: left; overflow: hidden; --tone: #4a3a14; }
+.account.bad { --tone: #7c1c46; }
+.account.calm { --tone: #33278a; }
+.account.good { --tone: #2c4a1c; }
+.account::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--tone); border-radius: 0 99px 99px 0; transform-origin: left; width: calc(var(--owed) * 100%); min-width: 6px; animation: grow-x 1s var(--ease-out) 0.5s backwards; transition: width 0.5s var(--ease-out); }
+@keyframes grow-x { from { transform: scaleX(0); } }
+.account:hover::before { width: 100%; border-radius: 0; }
+.account strong { display: block; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.account small { color: #dcdde2; font-size: 12px; }
+.account b { font: 750 16px var(--display); letter-spacing: -0.01em; }
+.account.on { background: #fff; color: var(--night); border-radius: 14px 99px 99px 14px; }
+.account.on::before { display: none; }
+.account.on small { color: #4c4d53; }
+
+.side-ledger { flex: none; display: grid; gap: 3px; padding: 8px 16px 14px; border-radius: 6px 6px 70px 20px; background: var(--violet); }
+.which { display: grid; grid-template-columns: 1fr 1fr; margin: 0 -8px 7px; padding: 4px; border-radius: 99px; background: #3a26b8; }
+.which button { padding: 7px; border-radius: 99px; font-size: 13px; font-weight: 650; }
+.which button[aria-pressed='true'] { background: #fff; color: var(--night); }
+.side-ledger strong { font: 800 20px var(--display); letter-spacing: -0.03em; }
+.side-ledger small { color: #fff; font-size: 12.5px; }
+.side-ledger small i { display: inline-block; width: 9px; height: 9px; margin-right: 3px; border-radius: 50%; background: var(--orange-hot); }
+.side-ledger small i.live { background: var(--lime); animation: live 1.6s ease-in-out infinite alternate; }
+@keyframes live { to { box-shadow: 0 0 0 5px rgba(214, 254, 108, 0.3); } }
+.side-tools { display: flex; gap: 14px; margin-top: 5px; }
+.side-tools button { display: flex; align-items: center; gap: 5px; padding: 3px 0; font-size: 13px; font-weight: 650; color: var(--lime); }
+.side-tools button:hover { color: #fff; }
+
+@media (max-height: 800px) and (min-width: 801px) {
+  .side-nav > div { height: 60px; }
+  .side-nav button { padding-block: 8px; }
+  .side-top { height: 56px; }
+}
+@media (max-width: 800px) {
+  aside { position: static; height: auto; margin: 8px 8px 0; }
+  .side-accounts { display: none; } /* the Customers page lists everyone */
+  .side-nav > div { height: 62px; }
+}

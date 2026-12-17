@@ -1,14 +1,36 @@
 # Recall
 
-An AI payment follow-up agent for small businesses that sell on credit. It remembers each customer's promises using [Hindsight](https://hindsight.vectorize.io/) memory and suggests the next message with a reason.
+A payment follow-up agent for small shops that sell on credit. It remembers every promise, excuse and payment
+using [Hindsight](https://hindsight.vectorize.io/) memory, then decides who to message, who to call, who to visit,
+and who to leave alone today.
+
+**The problem.** A cloth shop in Pune has lakhs of rupees out with its regular customers. Reminder apps send everyone
+the same text. The owner knows that one customer only picks up the phone, another pays in two parts, and a third has cash
+after the Saturday bazaar, but that knowledge lives in one person's head. Recall keeps it, and uses it.
+
+## See it in 60 seconds
+
+1. **Daily round**: press *Start today's round*. 15 identical reminders become 6 messages, 2 calls, 2 visits and 7
+   customers left alone, each with the past event behind the decision. Nothing is sent until you approve it.
+2. **Watch it learn**: press *Play*. With no history Recall suggests a standard reminder. After Ramesh misses a
+   date and asks to pay in parts, it offers two instalments, and it opens with that on his next bill.
+3. **Run live** (needs the backend): teaches a brand-new Hindsight memory the same history, one interaction at a time,
+   and asks it again along the way. These answers are not scripted.
+4. **Memory test**: the same customer and bill, with memory off and on.
 
 ## What it does
 
-- Dashboard: money outstanding and overdue, collected this month, promised payments coming up and repeat missers
-- Customer list with days overdue, and a profile with bills, payment terms, promise and payment history
-- Timeline from invoice to payment, showing whether each approach worked
-- A suggested follow-up with its reason, with memory on or off
+- Daily round: a decision and a draft for every open bill, approved one by one
+- Watch it learn: rewind any customer and see the advice change with each interaction
+- Dashboard, customer profiles, promise tracking and analytics worked out from recorded events
 - Ask Recall: questions about one customer, answered from their record
+- Voice entry and CSV import
+- Two ledgers: a demo shop, and **My shop**, which starts empty and uses today's date
+
+## Who decides what
+
+Whether to message, call, visit or wait is decided by plain rules over the recorded events (`frontend/src/round.js`), so the
+agent can never chase someone before the day they promised. What to say, and why, comes from Hindsight and Groq.
 
 ## How Recall uses Hindsight
 
@@ -47,14 +69,18 @@ Website, in a second terminal:
     npm install
     npm run dev
 
-Open the address it prints, open the desk, and press **Sync memory** once.
+Open the address it prints, open the desk, and press **Sync** once (about two minutes for the demo ledger).
+If the demo data changes, set a new `HINDSIGHT_BANK` name in `.env` before syncing, so old memories do not mix in.
+On Groq's free tier a live round takes about a minute, and so does *Run live*.
 
 Tests (no keys needed): `pip install httpx`, then `python test_app.py` in `backend`, and
-`node src/history.test.mjs` in `frontend`.
+`npm test` in `frontend`.
 
 ## Limits
 
-- All customers are made up.
+- The demo ledger is synthetic: the shop, customers and amounts are invented.
+- The learning replay uses the fixed rules. Only *Run live* and suggestions marked Hindsight come from memory.
+- Each live run adds a new test customer's memories to the Hindsight bank.
 - Bills are stored in the browser; only the history is stored in Hindsight.
 - There is no login, so do not put real customer data on a public copy.
 - Resetting the sample data does not clear the Hindsight bank.

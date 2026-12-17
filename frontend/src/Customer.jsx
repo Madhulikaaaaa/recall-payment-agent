@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { AlertTriangle, Zap, TrendingUp, Clock, FileText } from 'lucide-react'
+import { AlertTriangle, Footprints, Hourglass, Zap, TrendingUp, Clock, FileText } from 'lucide-react'
 import { advise, balance, formatDate, openInvoice, rupees } from './advice.js'
+import { decide } from './round.js'
 import { missedCount, today } from './store.js'
 import { post } from './api.js'
 import { behaviourScore } from './score.js'
@@ -19,6 +20,21 @@ const TABS = [
   { id: 'history', label: 'History', icon: Clock },
   { id: 'details', label: 'Details', icon: FileText },
 ]
+
+// The daily round can say "not today". Show that before any message to send.
+function PlanNote({ decision }) {
+  if (decision?.action !== 'wait' && decision?.action !== 'visit') return null
+  const wait = decision.action === 'wait'
+  return (
+    <section className={'plan-note ' + decision.action}>
+      {wait ? <Hourglass size={30} /> : <Footprints size={30} />}
+      <div>
+        <strong>{wait ? `Leave alone until ${formatDate(decision.until)}` : 'Go in person'}</strong>
+        <p>{decision.reason} {wait ? 'The suggestion below is for after that.' : 'The message below is a fallback.'}</p>
+      </div>
+    </section>
+  )
+}
 
 export default function Customer({ customer, customers, memory, setMemory, onAdd, backend, synced }) {
   const invoice = openInvoice(customer)
@@ -78,6 +94,7 @@ export default function Customer({ customer, customers, memory, setMemory, onAdd
 
         {tab === 'action' && (
           <>
+            {memory && <PlanNote decision={decide(customer, today)} />}
             <ConflictBanner customer={customer} />
             {invoice && !advice && <section className="panel muted">Recall is thinking…</section>}
             {advice && <Advice key={`${memory} ${advice.message}`} source={source} advice={advice} memory={memory} onSent={onAdd} invoiceId={invoice.id} />}
@@ -222,7 +239,7 @@ function Advice({ advice, source, memory, invoiceId, onSent }) {
   const subject = `${invoiceId}: ${advice.title}`
   const mailto = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`
   const sent = () => {
-    onSent({ date: today, type: 'message', invoice_id: invoiceId, text: `Sent: ${text}`, strategy: advice.title.slice(0, 60) })
+    onSent({ date: today, type: 'message', invoice_id: invoiceId, text: `Sent: ${text}`, strategy: (advice.strategy ?? advice.title).slice(0, 60) })
     setNote('Saved to history')
   }
   const dismiss = () => {

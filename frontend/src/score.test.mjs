@@ -7,11 +7,11 @@ const data = JSON.parse(readFileSync(new URL('../../backend/data/sample_data.jso
 const today = data.today
 const by = (id) => data.customers.find((c) => c.id === id)
 
-// Ramesh: missed thrice, two part payments on an earlier bill, installments worked, current bill overdue.
+// Ramesh: four missed promises, part payments on earlier bills, installments worked, current bill overdue.
 const ramesh = behaviourScore(by('ramesh'), today)
 assert.ok(ramesh.score > 0 && ramesh.score < 100, 'Ramesh score is bounded')
 assert.equal(ramesh.band.label, 'Needs attention', `Ramesh band: ${ramesh.band.label} (${ramesh.score})`)
-assert.ok(ramesh.reasons.some((r) => r.includes('3 missed')), 'Ramesh reasons mention 3 missed')
+assert.ok(ramesh.reasons.some((r) => r.includes('4 missed')), 'Ramesh reasons mention 4 missed')
 assert.ok(ramesh.reasons.some((r) => r.includes('accepted before')), 'Ramesh reasons mention the approach that worked')
 assert.ok(ramesh.note && ramesh.note.includes('willingness'), 'Ramesh gets the goodwill note from partial payments')
 assert.equal(ramesh.escalate, false, 'Ramesh does not escalate: he has paid in parts before')
