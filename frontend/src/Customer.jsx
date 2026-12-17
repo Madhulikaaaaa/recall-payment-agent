@@ -8,6 +8,7 @@ import { whatIf, worksFor } from './analytics.js'
 import { stages } from './evolution.js'
 import { suggestionFor } from './playbook.js'
 import Ask from './Ask.jsx'
+import PromiseTracker from './PromiseTracker.jsx'
 import { Bills, Records, Timeline } from './Profile.jsx'
 
 const KINDS = { promise: 'Promise', broken_promise: 'Missed promise', payment: 'Payment', reply: 'Reply', message: 'You sent', feedback: 'Feedback' }
@@ -55,6 +56,7 @@ export default function Customer({ customer, customers, memory, setMemory, onAdd
 
       {backend.memory && <Ask key={customer.id} customer={customer} />}
 
+      <PromiseTracker customer={customer} />
       <WhatIf customer={customer} />
       <Evolution customer={customer} />
       <Records customer={customer} />
