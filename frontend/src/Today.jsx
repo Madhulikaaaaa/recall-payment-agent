@@ -1,7 +1,8 @@
-import { ArrowRight, Clock, HandCoins, Users, XCircle } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Bell, Clock, HandCoins, Users, XCircle } from 'lucide-react'
 import { Columns, Donut } from './Charts.jsx'
 import { advise, formatDate, openInvoice, rupees } from './advice.js'
 import { collectedInMonth, promises } from './history.js'
+import { alerts } from './promises.js'
 import { daysLate, isOverdue, missedCount, owed, today } from './store.js'
 
 const sum = (list) => list.reduce((s, c) => s + owed(c), 0)
@@ -17,6 +18,8 @@ export default function Today({ customers, onOpen }) {
   ].map(([label, from, to]) => [label, sum(queue.filter((c) => late(c) >= from && late(c) <= to))])
   const events = customers.flatMap((c) => c.events)
   const count = (type) => events.filter((e) => e.type === type).length
+
+  const proactive = alerts(customers, today)
 
   const upcoming = customers
     .flatMap((c) => promises(c, today).filter((p) => p.status === 'Upcoming' && owed(c) > 0).map((p) => ({ ...p, customer: c })))
@@ -51,6 +54,23 @@ export default function Today({ customers, onOpen }) {
         <Tile icon={Users} label="To contact" tone="violet" value={queue.length} note="customers today" />
         <Tile icon={HandCoins} label="Collected" value={rupees(collectedInMonth(customers, today))} note="received this month" />
       </div>
+
+      {proactive.length > 0 && (
+        <section className="panel proactive-alerts">
+          <h3><Bell size={16} /> Agent alerts</h3>
+          <p className="muted">The system spotted these — no manual check needed.</p>
+          {proactive.map((a, i) => (
+            <button className={'alert-row ' + a.type} key={i} onClick={() => onOpen(a.customer.id)}>
+              <span className="alert-icon">{a.icon}</span>
+              <span className="alert-body">
+                <strong>{a.title}</strong>
+                <small>{a.detail}</small>
+              </span>
+              <ArrowRight size={16} />
+            </button>
+          ))}
+        </section>
+      )}
 
       <div className="split even">
         <section className="panel">

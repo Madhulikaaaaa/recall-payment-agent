@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react'
 
+// In development the Vite proxy sends /api to the local backend.
+// In production set VITE_API_URL to the backend's URL (no trailing slash) in Vercel's env.
+const BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
+const url = (path) => `${BASE}/api/${path}`
+
 export async function post(path, body, timeout = 60000) {
-  const response = await fetch(`/api/${path}`, {
+  const response = await fetch(url(path), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -15,7 +20,7 @@ export async function post(path, body, timeout = 60000) {
 export function useBackend() {
   const [backend, setBackend] = useState({ memory: false, ai: false })
   useEffect(() => {
-    fetch('/api/health')
+    fetch(url('health'))
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((b) => setBackend({ memory: !!b.memory, ai: !!b.ai }))
       .catch(() => {})

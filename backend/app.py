@@ -9,6 +9,7 @@ from typing import Literal
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from groq import AsyncGroq
 from hindsight_client import Hindsight
@@ -84,6 +85,17 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Recall", lifespan=lifespan)
+
+# ALLOWED_ORIGINS is a comma-separated list of frontend URLs allowed to call this backend.
+# In production set it to your Vercel URL, e.g. https://recall-abc.vercel.app
+# Leave unset to allow any origin (useful while deploying for the first time).
+origins = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 def part(request: Request, name: str):
