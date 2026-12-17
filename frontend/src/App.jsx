@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BarChart3, BookOpen, Brain, Download, FlaskConical, LayoutDashboard, Plus, RefreshCw, RotateCcw, Search, Users } from 'lucide-react'
+import { BarChart3, Brain, Download, FlaskConical, LayoutDashboard, Plus, RefreshCw, RotateCcw, Search, Users } from 'lucide-react'
 import { rupees } from './advice.js'
 import { exportCsv, isOverdue, missedCount, owed, useCustomers } from './store.js'
 import { post, useBackend } from './api.js'
@@ -9,7 +9,6 @@ import Customer from './Customer.jsx'
 import AddCustomer from './AddCustomer.jsx'
 import Analytics from './Analytics.jsx'
 import MemoryTest from './MemoryTest.jsx'
-import Playbook from './Playbook.jsx'
 import { status } from './advice.js'
 import { today } from './store.js'
 import VoiceAgent from './VoiceAgent.jsx'
@@ -86,10 +85,7 @@ export default function App() {
         <button className={view === 'analytics' ? 'nav active' : 'nav'} onClick={() => setView('analytics')}>
           <BarChart3 size={17} /> Analytics
         </button>
-        <button className={view === 'playbook' ? 'nav active' : 'nav'} onClick={() => setView('playbook')}>
-          <BookOpen size={17} /> Playbook
-        </button>
-        <button className={view === 'memorytest' ? 'nav active' : 'nav'} onClick={() => setView('memorytest')}>
+<button className={view === 'memorytest' ? 'nav active' : 'nav'} onClick={() => setView('memorytest')}>
           <FlaskConical size={17} /> Memory test
         </button>
         <button className={view === 'brain' ? 'nav active' : 'nav'} onClick={() => setView('brain')}>
@@ -148,8 +144,6 @@ export default function App() {
           <AddCustomer onAdd={(values) => setView(addCustomer(values))} onCancel={() => setView('today')} />
         ) : view === 'analytics' ? (
           <Analytics customers={customers} memories={savedToMemory} />
-        ) : view === 'playbook' ? (
-          <Playbook customers={customers} />
         ) : view === 'memorytest' ? (
           <MemoryTest customers={customers} backend={backend} />
         ) : view === 'brain' ? (
