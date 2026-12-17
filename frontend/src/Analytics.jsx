@@ -1,4 +1,5 @@
-import { Activity, CheckCircle2, HandCoins, MessageSquare, TrendingUp, XCircle } from 'lucide-react'
+import { Activity, CheckCircle2, HandCoins, MessageSquare, XCircle } from 'lucide-react'
+import Mosaic from './Mosaic.jsx'
 import { rupees } from './advice.js'
 import { acceptedCount, recoveredAfterMessages, strategyLeaderboard, totals } from './analytics.js'
 
@@ -22,21 +23,18 @@ export default function Analytics({ customers, memories }) {
         </div>
       </header>
 
-      <div className="bento">
-        <section className="hero">
-          <span className="mono">In Hindsight</span>
-          <strong>{memories ?? t.interactions}</strong>
-          <p>{memories != null ? 'memories saved in Hindsight after your last sync' : 'customer interactions recorded (press Sync memory to save them to Hindsight)'}</p>
-          <div>
-            <span>{t.messages} messages sent</span>
-            <span>{t.replies} replies received</span>
-          </div>
-        </section>
-        <Tile tone="lime" icon={CheckCircle2} label="Promises kept" value={t.payments} note={`out of ${t.promises} made`} />
-        <Tile tone="pink" icon={XCircle} label="Promises missed" value={t.misses} note="dates agreed, not paid" />
-        <Tile tone="violet" icon={HandCoins} label="Recovered after a message" value={rupees(recovered)} note="paid after a reminder or offer" />
-        <Tile icon={MessageSquare} label="Recommendations sent" value={accepted} note="marked as sent by the owner" />
-      </div>
+      <Mosaic
+        label="In Hindsight"
+        value={memories ?? t.interactions}
+        text={memories != null ? 'memories saved in Hindsight after your last sync' : 'customer interactions recorded (press Sync memory to save them to Hindsight)'}
+        facts={[`${t.messages} messages sent`, `${t.replies} replies received`]}
+        tiles={[
+          { tone: 'lime', icon: HandCoins, label: 'Recovered after a message', value: rupees(recovered), note: 'paid after a reminder or offer' },
+          { tone: 'pink', icon: XCircle, label: 'Promises missed', value: t.misses, note: 'dates agreed, not paid' },
+          { tone: 'violet', icon: MessageSquare, label: 'Sent by you', value: accepted, note: 'recommendations marked as sent' },
+          { tone: 'plain', icon: CheckCircle2, label: 'Promises kept', value: t.payments, note: `out of ${t.promises} made` },
+        ]}
+      />
 
       <section className="panel">
         <h3>Which approaches have led to payment</h3>
@@ -56,7 +54,7 @@ export default function Analytics({ customers, memories }) {
       <section className="panel">
         <h3>Who responds to what</h3>
         <p className="muted">The shape of the message that led to payment for each customer, from their own history.</p>
-        <table>
+        <div className="scroll"><table>
           <thead><tr><th>Customer</th><th>Approach that worked</th><th>Tries</th></tr></thead>
           <tbody>
             {customers.map((c) => {
@@ -70,23 +68,12 @@ export default function Analytics({ customers, memories }) {
               )
             })}
           </tbody>
-        </table>
+        </table></div>
       </section>
 
       <section className="panel muted">
         <Activity size={14} /> Figures are counted from the recorded events. Only sync the sample data to see them in Hindsight too.
       </section>
     </>
-  )
-}
-
-function Tile({ tone = '', icon: Icon, label, value, note }) {
-  return (
-    <section className={'tile ' + tone}>
-      <span className="mono">{label}</span>
-      <span className="badge"><Icon size={17} /></span>
-      <strong>{value}</strong>
-      <small>{note}</small>
-    </section>
   )
 }
