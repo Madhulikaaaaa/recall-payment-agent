@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react'
 import Headline from './Headline.jsx'
 import { formatDate, rupees } from './advice.js'
 import { collectedInMonth, promises } from './history.js'
+import { outlook, pakka } from './pakka.js'
 import { alerts } from './promises.js'
 import { planRound } from './round.js'
 import { isOverdue, owed, today } from './store.js'
@@ -20,6 +21,8 @@ export default function Today({ customers, onOpen, onRound }) {
     .flatMap((c) => promises(c, today).filter((p) => p.status === 'Upcoming' && owed(c) > 0).map((p) => ({ ...p, customer: c })))
     .sort((a, b) => (a.promise_date ?? '').localeCompare(b.promise_date ?? ''))
   const promised = [...late, ...ahead].slice(0, 5)
+
+  const next = outlook(customers, today)
 
   return (
     <>
@@ -41,10 +44,17 @@ export default function Today({ customers, onOpen, onRound }) {
 
       <section className="plain-list">
         <h3>Promised next</h3>
+        {next.promised > 0 && (
+          <p className="outlook">
+            {rupees(next.promised)} is promised. Going by past promises, expect <strong>{rupees(next.likely)}</strong>.
+            {next.untested > 0 && ` ${rupees(next.untested)} is from people whose word is still untested.`}
+          </p>
+        )}
         {promised.length === 0 && <p className="muted">No open promises.</p>}
         {promised.map((p, i) => (
           <button className="task" key={i} onClick={() => onOpen(p.customer.id)}>
             <span className="who"><strong>{p.customer.name}</strong><small>{p.customer.business}</small></span>
+            <span className="word-for">{pakka(p.customer, today)?.word ?? 'First promise'}</span>
             <span className={p.late ? 'when late' : 'when'}>{!p.promise_date ? 'No date given' : p.late ? `${formatDate(p.promise_date)}, not paid` : formatDate(p.promise_date)}</span>
             <span className="money"><strong>{rupees(owed(p.customer))}</strong></span>
           </button>

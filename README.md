@@ -10,6 +10,8 @@ after the Saturday bazaar, but that knowledge lives in one person's head. Recall
 
 ## See it in 60 seconds
 
+0. **Fool Recall**: you owe the shop Rs 50,000. Make excuses to two copies of the same AI. Both get the same
+   instructions; only one gets what Hindsight remembers about you.
 1. **Add customer, WhatsApp chat**: press *Try a sample chat*, then *Read this chat*. Recall finds the promises,
    payments and reasons in a Hinglish chat, works out which promised days went by, and saves only what you tick.
 2. **Daily round**: press *Start today's round*. 15 identical reminders become 6 messages, 2 calls, 2 visits and 7
@@ -23,6 +25,7 @@ after the Saturday bazaar, but that knowledge lives in one person's head. Recall
 ## What it does
 
 - Daily round: a decision and a draft for every open bill, approved one by one
+- Pakka Meter: what a customer's promise has been worth so far, and what to expect from the next one
 - WhatsApp import: an exported chat becomes a ledger history, so nobody types in years of promises
 - Your style: change a draft before sending it, and the next drafts follow your greeting, language and length
 - Your shop: which approach gets paid in which situation, used for new customers who have no history yet
@@ -49,6 +52,7 @@ agent can never chase someone before the day they promised. What to say, and why
 | retain | The owner changes a draft before sending it | `Memory.retain_edit` |
 | retain | A result is known: the running count for that approach is updated in place | `Memory.retain_lesson` |
 | recall | A suggestion is needed: the owner's own wording, and the shop's counts for a new customer | `Memory.recall_shop` |
+| recall | The game: this player's earlier excuses, in their own words | `Memory.records` |
 | reflect | "What Hindsight learned about you" and about the shop | `Memory.learned` |
 
 All of these are in `backend/memory.py`. One bank holds the business, and each memory is tagged
@@ -60,7 +64,10 @@ Shop counts are tagged `lessons:<shop>` and edits `style:<writer>`, apart from a
 situation, an approach and a result, never a customer's name. Edits keep the message as written, names included, and
 are recalled only for the person who wrote them.
 
-A draft is rejected and written again if it asks for money by a day that has passed or claims something was sent or
+The Pakka Meter (`frontend/src/pakka.js`) is counted, not predicted: the share of the money owed that came within 7 days
+of each promised day, before a new promise was needed, averaged over all promises whose day has passed.
+
+A draft is rejected and written again if it offers a discount, asks for money by a day that has passed or claims something was sent or
 attached (`backend/recommend.py`). In a chat, the words and dates always come from the chat itself, never from the model.
 Amounts above the unpaid balance and past follow-up dates are discarded. Confidence (low, medium,
 high) counts recorded payments and missed promises; it is not a model's self-rating. Switching memory
@@ -94,10 +101,13 @@ Tests (no keys needed): `pip install httpx`, then `python test_app.py` in `backe
 ## Limits
 
 - The demo ledger is synthetic: the shop, customers and amounts are invented.
+- Groq's free plan allows about 100 requests a day for each model. When one is used up, Recall moves to the next in
+  `GROQ_BACKUP_MODELS`. After that it falls back to fixed rules and says so.
+- With one or two promises on record, the Pakka Meter is a hint, not a verdict.
 - The chat reader takes the newest 120 messages, and sends them to Groq. Without Groq it uses a short phrase list.
 - "Came in after your messages" means a payment followed a message. It does not prove the message caused it.
 - The learning replay uses the fixed rules. Only *Run live* and suggestions marked Hindsight come from memory.
-- Each live run adds a new test customer's memories to the Hindsight bank.
+- Each live run and each game adds a new test customer's memories to the Hindsight bank.
 - Bills are stored in the browser; only the history is stored in Hindsight.
 - There is no login, so do not put real customer data on a public copy.
 - Resetting the sample data does not clear the Hindsight bank.

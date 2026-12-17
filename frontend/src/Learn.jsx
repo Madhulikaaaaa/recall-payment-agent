@@ -6,6 +6,7 @@ import { advise, formatDate } from './advice.js'
 import { post } from './api.js'
 import { ledger, switchLedger } from './store.js'
 import { YourShop, YourStyle } from './ShopLessons.jsx'
+import PakkaMeter from './PakkaMeter.jsx'
 import { adviceAt, chapters, checkpoints, ledgerAt } from './learn.js'
 
 const KINDS = { promise: 'Promised', broken_promise: 'Missed', payment: 'Paid', reply: 'Replied', message: 'You asked', feedback: 'Feedback' }
@@ -142,6 +143,7 @@ function Replay({ customer }) {
           )}
         </div>
       </div>
+      <PakkaMeter customer={past.customer} today={past.today} />
       <p className="muted">This replay uses Recall’s fixed rules, so it runs without a server.</p>
     </>
   )

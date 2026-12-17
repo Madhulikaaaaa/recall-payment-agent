@@ -11,6 +11,7 @@ import Customer from './Customer.jsx'
 import AddCustomer from './AddCustomer.jsx'
 import Analytics from './Analytics.jsx'
 import MemoryTest from './MemoryTest.jsx'
+import Game from './Game.jsx'
 import VoiceAgent from './VoiceAgent.jsx'
 
 export default function App() {
@@ -116,6 +117,8 @@ export default function App() {
           <Learn customers={customers} backend={backend} edits={edits} onRound={() => setView('round')} onCompare={() => setView('memorytest')} />
         ) : view === 'analytics' ? (
           <Analytics customers={customers} onOpen={setView} />
+        ) : view === 'fool' ? (
+          <Game backend={backend} onReal={() => setView('today')} />
         ) : view === 'memorytest' ? (
           <MemoryTest customers={customers} backend={backend} />
         ) : customer ? (

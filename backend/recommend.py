@@ -49,6 +49,25 @@ def best_lesson(lessons, due_date, today):
     return [min(found)[2]] if found else []
 
 
+def draft_problem(message, today):
+    """A draft for a real customer may not give money away either: discounts are the owner's decision."""
+    if re.search(r"\bdiscount|\d\s*% (?:off|less|kam)|\bwaive", message, re.I):
+        return "The message offers a discount. Only the owner can decide that: leave it out."
+    return problem(message, today)
+
+
+def broken_days(records, today):
+    """Promised days that have passed, read from Hindsight's records of a customer who has paid nothing."""
+    found = {date.fromisoformat(d) for text in records for d in re.findall(r"^Promised date: (\d{4}-\d{2}-\d{2})$", text, re.M)}
+    return sorted(day for day in found if day < today)
+
+
+def names_a_day(message, days):
+    return any(
+        re.search(rf"\b{d.day}(?:st|nd|rd|th)?\s+{MONTHS[d.month - 1]}|\b{d:%A}\b", message, re.I) for d in days
+    )
+
+
 def signed_by_shop(message, customer_business, shop_name):
     """A model sometimes signs with the customer's own shop. Put the right name there, or none."""
     ending = re.compile(rf"[\s,.\-]*{re.escape(customer_business)}[\s.]*$", re.I)
@@ -62,7 +81,7 @@ def checked(advice, balance, today):
     result["message"] = re.sub(r"\s*(?:(?:best |warm |kind )?regards|thanks|sincerely)?,?\s*\[[^\]]*\]", "", result["message"], flags=re.I).strip()
     if not all(result.values()):
         raise ValueError("empty advice")
-    if fault := problem(result["message"], today):
+    if fault := draft_problem(result["message"], today):
         raise ValueError(fault)
     if advice.get("strategy"):
         result["strategy"] = advice["strategy"]

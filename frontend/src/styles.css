@@ -209,14 +209,6 @@ code { background: var(--wash); padding: 1px 6px; border-radius: 4px; font-famil
 .cust-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
 .cust-header-left h2 { margin-bottom: 2px; }
 
-.cust-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.cust-stat { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; display: flex; flex-direction: column; justify-content: center; min-height: 90px; }
-.cust-stat small { display: block; font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
-.cust-stat strong { display: block; font-family: var(--display); font-size: 36px; font-weight: 800; line-height: 1; }
-.cust-stat.amber { background: var(--card); }
-.cust-stat.red { background: var(--pink-soft); border-color: var(--pink-edge); }
-.cust-stat.red strong { color: var(--pink-deep); }
-.cust-stat.green { background: var(--lime-soft); border-color: var(--lime-edge); }
 
 .cust-tabs {
   display: flex; padding: 5px; border-radius: 18px;
@@ -245,7 +237,6 @@ code { background: var(--wash); padding: 1px 6px; border-radius: 4px; font-famil
 .cust-info-row span { font-weight: 600; font-size: 14px; }
 
 @media (max-width: 800px) {
-  .cust-stats { grid-template-columns: 1fr; }
   .cust-tabs { flex-wrap: wrap; }
   .cust-tab { min-width: 0; font-size: 12px; padding: 9px 12px; }
 }
@@ -347,7 +338,6 @@ main > header,
 main > .split,
 main > .panel,
 main > .cust-header,
-main > .cust-stats,
 main > .cust-tabs,
 main > .cust-panel,
 main > form,
@@ -411,17 +401,6 @@ main > *:nth-child(n+9) { animation-delay: 0.32s; }
 }
 
 /* ── Stat cards ─────────────────────────────────────────────────── */
-.cust-stat {
-  transition: transform 0.3s var(--ease-spring), box-shadow 0.3s;
-  animation: fadeUp 0.4s var(--ease-out) both;
-}
-.cust-stat:nth-child(1) { animation-delay: 0.1s; }
-.cust-stat:nth-child(2) { animation-delay: 0.18s; }
-.cust-stat:nth-child(3) { animation-delay: 0.26s; }
-.cust-stat:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 24px -8px rgba(20, 21, 24, 0.1);
-}
 
 /* ── Table row hover ────────────────────────────────────────────── */
 tbody tr {

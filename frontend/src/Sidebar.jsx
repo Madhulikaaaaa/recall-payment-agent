@@ -10,6 +10,7 @@ const NAV = [
   ['learn', 'Watch it learn'],
   ['list', 'Customers'],
   ['analytics', 'Analytics'],
+  ['fool', 'Fool Recall'],
 ]
 
 export default function Sidebar({ view, setView, customers, backend, notice, onSync, onReset }) {
